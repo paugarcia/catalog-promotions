@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Product\Domain;
 
 use Catalog\Product\Domain\Product;
@@ -22,14 +24,14 @@ class ProductTest extends CatalogTest
     public function testProductShouldBeCreated(): void
     {
         $productId = $this->faker->uuid();
-        $sku = $this->faker->numerify('sku-####');
+        $productSku = $this->faker->numerify('sku-####');
         $name = $this->faker->company();
         $category = $this->faker->company();
         $price = $this->faker->numberBetween(1, 99);
 
         $product = new Product(
             new ProductId($productId),
-            new ProductSku($sku),
+            new ProductSku($productSku),
             new ProductName($name),
             new ProductCategory($category),
             new ProductPrice($price)
@@ -38,7 +40,7 @@ class ProductTest extends CatalogTest
         $this->assertInstanceOf(Product::class, $product);
 
         $this->assertEquals($productId, $product->productId()->value());
-        $this->assertEquals($sku, $product->productSku()->value());
+        $this->assertEquals($productSku, $product->productSku()->value());
         $this->assertEquals($name, $product->productName()->value());
         $this->assertEquals($category, $product->productCategory()->value());
         $this->assertEquals($price, $product->productPrice()->value());
@@ -47,16 +49,16 @@ class ProductTest extends CatalogTest
     public function testProductWithoutSkuShouldNotBeCreated(): void
     {
         $productId = $this->faker->uuid();
-        $sku = "";
+        $productSku = "";
         $name = $this->faker->company();
         $category = $this->faker->company();
         $price = $this->faker->numberBetween(1, 99);
 
         $this->expectException(InvalidProductSkuException::class);
 
-        new Product(
+        $product = new Product(
             new ProductId($productId),
-            new ProductSku($sku),
+            new ProductSku($productSku),
             new ProductName($name),
             new ProductCategory($category),
             new ProductPrice($price)
@@ -66,16 +68,16 @@ class ProductTest extends CatalogTest
     public function testProductWithoutNameShouldNotBeCreated(): void
     {
         $productId = $this->faker->uuid();
-        $sku = $this->faker->numerify('sku-####');
+        $productSku = $this->faker->numerify('sku-####');
         $name = "";
         $category = $this->faker->company();
         $price = $this->faker->numberBetween(1, 99);
 
         $this->expectException(InvalidProductNameException::class);
 
-        new Product(
+        $product = new Product(
             new ProductId($productId),
-            new ProductSku($sku),
+            new ProductSku($productSku),
             new ProductName($name),
             new ProductCategory($category),
             new ProductPrice($price)
@@ -85,16 +87,16 @@ class ProductTest extends CatalogTest
     public function testProductWithoutCategoryShouldNotBeCreated(): void
     {
         $productId = $this->faker->uuid();
-        $sku = $this->faker->numerify('sku-####');
+        $productSku = $this->faker->numerify('sku-####');
         $name = $this->faker->company();
         $category = "";
         $price = $this->faker->numberBetween(1, 99);
 
         $this->expectException(InvalidProductCategoryException::class);
 
-        new Product(
+        $product = new Product(
             new ProductId($productId),
-            new ProductSku($sku),
+            new ProductSku($productSku),
             new ProductName($name),
             new ProductCategory($category),
             new ProductPrice($price)
@@ -104,16 +106,16 @@ class ProductTest extends CatalogTest
     public function testProductWithPriceLessThan0ShouldNotBeCreated(): void
     {
         $productId = $this->faker->uuid();
-        $sku = $this->faker->numerify('sku-####');
+        $productSku = $this->faker->numerify('sku-####');
         $name = $this->faker->company();
         $category = $this->faker->company();
         $price = $this->faker->numberBetween(-1, -100);
 
         $this->expectException(InvalidProductPriceException::class);
 
-        new Product(
+        $product = new Product(
             new ProductId($productId),
-            new ProductSku($sku),
+            new ProductSku($productSku),
             new ProductName($name),
             new ProductCategory($category),
             new ProductPrice($price)

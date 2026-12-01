@@ -14,16 +14,17 @@ use Catalog\Product\Domain\ValueObjects\ProductPrice;
 use Catalog\Product\Domain\ValueObjects\ProductSku;
 use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\TestCase;
+use Symfony\Bundle\FrameworkBundle\Test\TestContainer;
 
 final class ProductDoctrineRepositoryTest extends TestCase
 {
     public function testPersistsAndReadsProducts(): void
     {
         $productId = new ProductId(sprintf('20000000-0000-4000-8000-%012d', random_int(1, 999999999999)));
-        $sku = new ProductSku('persistence-' . bin2hex(random_bytes(6)));
+        $productSku = new ProductSku('persistence-' . bin2hex(random_bytes(6)));
         $product = Product::create(
             $productId,
-            $sku,
+            $productSku,
             new ProductName('Persistent test product'),
             new ProductCategory('persistence-test'),
             new ProductPrice(12345)
@@ -31,6 +32,7 @@ final class ProductDoctrineRepositoryTest extends TestCase
         $kernel = new Kernel('test', true);
         $kernel->boot();
         $container = $kernel->getContainer()->get('test.service_container');
+        self::assertInstanceOf(TestContainer::class, $container);
         $repository = $container->get(ProductRepository::class);
         $connection = $container->get('doctrine.dbal.default_connection');
 
@@ -41,12 +43,12 @@ final class ProductDoctrineRepositoryTest extends TestCase
             $repository->save($product);
 
             self::assertSame($product->toArray(), $repository->getById($productId)?->toArray());
-            self::assertSame($product->toArray(), $repository->getBySku($sku)?->toArray());
+            self::assertSame($product->toArray(), $repository->getBySku($productSku)?->toArray());
             self::assertSame(
                 $product->toArray(),
-                $repository->getByProductCategory($product->productCategory())[$sku->value()]->toArray()
+                $repository->getByProductCategory($product->productCategory())[$productSku->value()]->toArray()
             );
-            self::assertSame($product->toArray(), $repository->getAll()[$sku->value()]->toArray());
+            self::assertSame($product->toArray(), $repository->getAll()[$productSku->value()]->toArray());
         } finally {
             $connection->delete('products', ['id' => $productId->value()]);
             $kernel->shutdown();

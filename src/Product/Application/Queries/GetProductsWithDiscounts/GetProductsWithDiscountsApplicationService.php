@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Catalog\Product\Application\Queries\GetProductsWithDiscounts;
 
 use Catalog\Product\Domain\Repository\ProductDiscountRepository;
@@ -15,16 +17,19 @@ final readonly class GetProductsWithDiscountsApplicationService
     {
     }
 
+    /** @return array<string, \Catalog\Product\Domain\Product> */
     public function getAllProducts(): array
     {
         return $this->productRepository->getAll();
     }
 
+    /** @return array<string, \Catalog\Product\Domain\Product> */
     public function getAllProductsByCategory(ProductCategory $productCategory): array
     {
         return $this->productRepository->getByProductCategory($productCategory);
     }
 
+    /** @return list<\Catalog\Product\Domain\ProductDiscount> */
     public function getAllDiscounts(): array
     {
         return $this->productDiscountRepository->getAll();

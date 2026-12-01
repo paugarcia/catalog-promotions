@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Catalog\Product\Application\Commands\SaveProduct;
 
 use Catalog\Product\Domain\Exceptions\ProductAlreadyExistByIdException;
@@ -27,10 +29,7 @@ final readonly class SaveProductApplicationService
     ): void {
         $product = Product::create($productId, $productSku, $productName, $productCategory, $productPrice);
 
-        if ($this->repository->getById($productId) !== null) {
-            throw new ProductAlreadyExistByIdException($productId);
-        }
-
+        $this->ensureIdIsAvailable($productId);
         $this->ensureSkuIsAvailable($productSku);
 
         $this->repository->save($product);
@@ -42,6 +41,7 @@ final readonly class SaveProductApplicationService
             throw new ProductAlreadyExistByIdException($productId);
         }
     }
+
     private function ensureSkuIsAvailable(ProductSku $productSku): void
     {
         if ($this->repository->getBySku($productSku) !== null) {
@@ -49,5 +49,4 @@ final readonly class SaveProductApplicationService
         }
     }
 }
-
 

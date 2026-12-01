@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller\Catalog\Product;
 
 use Catalog\Product\Application\Queries\GetProductsWithDiscounts\GetProductsWithDiscountsQuery;
@@ -12,13 +14,21 @@ final class GetProductsWithDiscountsController
 {
     public function __invoke(Request $request, GetProductsWithDiscountsQueryHandler $queryHandler): JsonResponse
     {
-        $query = new GetProductsWithDiscountsQuery($request->query->get('filterByCategory'));
+        $filterCategory = $request->query->get('filterByCategory');
+        if ($filterCategory !== null && !is_string($filterCategory)) {
+            return new JsonResponse(
+                ['message' => 'filterByCategory must be a string.'],
+                Response::HTTP_BAD_REQUEST
+            );
+        }
+
+        $query = new GetProductsWithDiscountsQuery($filterCategory);
 
         try {
             $productsWithDiscounts = $queryHandler->handle($query);
-        } catch (\Exception $e) {
+        } catch (\Exception $exception) {
             return new JsonResponse(
-                ['message' => '[Error] ' . $e->getMessage()],
+                ['message' => '[Error] ' . $exception->getMessage()],
                 Response::HTTP_BAD_REQUEST
             );
         }

@@ -17,15 +17,28 @@ final readonly class ProductDiscountDoctrineRepository implements ProductDiscoun
     {
     }
 
+    /** @return list<ProductDiscount> */
     public function getAll(): array
     {
         $discounts = [];
 
         foreach ($this->connection->fetchAllAssociative('SELECT * FROM product_discounts ORDER BY id') as $discountData) {
+            $percentage = $discountData['percentage'] ?? null;
+            $productSku = $discountData['sku'] ?? null;
+            $productCategory = $discountData['category'] ?? null;
+
+            if (
+                (!is_int($percentage) && (!is_string($percentage) || !ctype_digit($percentage)))
+                || ($productSku !== null && !is_string($productSku))
+                || ($productCategory !== null && !is_string($productCategory))
+            ) {
+                throw new \UnexpectedValueException('The product discount row has an invalid shape.');
+            }
+
             $discounts[] = ProductDiscount::create(
-                new DiscountPercentage((int) $discountData['percentage']),
-                $discountData['sku'] !== null ? new ProductSku($discountData['sku']) : null,
-                $discountData['category'] !== null ? new ProductCategory($discountData['category']) : null
+                new DiscountPercentage((int) $percentage),
+                $productSku !== null ? new ProductSku($productSku) : null,
+                $productCategory !== null ? new ProductCategory($productCategory) : null
             );
         }
 

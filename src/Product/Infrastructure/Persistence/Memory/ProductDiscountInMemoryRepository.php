@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Catalog\Product\Infrastructure\Persistence\Memory;
 
 use Catalog\Product\Domain\ProductDiscount;
@@ -11,6 +13,7 @@ use Catalog\Product\Domain\ValueObjects\ProductSku;
 
 final class ProductDiscountInMemoryRepository implements ProductDiscountRepository
 {
+    /** @var list<array{percentage: int, sku: string|null, category: string|null}> */
     private array $productDiscounts = [
         [
             'percentage' => 30,
@@ -24,6 +27,7 @@ final class ProductDiscountInMemoryRepository implements ProductDiscountReposito
         ],
     ];
 
+    /** @return list<ProductDiscount> */
     public function getAll(): array
     {
         $discountList = [];

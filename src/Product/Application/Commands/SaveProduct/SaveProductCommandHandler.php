@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Catalog\Product\Application\Commands\SaveProduct;
 
 use Catalog\Product\Domain\ValueObjects\ProductCategory;
@@ -10,12 +12,14 @@ use Catalog\Product\Domain\ValueObjects\ProductSku;
 use Catalog\Shared\Application\Command;
 use Catalog\Shared\Application\CommandHandler;
 
+/** @implements CommandHandler<SaveProductCommand> */
 final readonly class SaveProductCommandHandler implements CommandHandler
 {
     public function __construct(private SaveProductApplicationService $saveProductApplicationService)
     {
     }
 
+    /** @param SaveProductCommand $command */
     public function handle(Command $command): void
     {
         $productId = new ProductId($command->productId());
@@ -33,4 +37,3 @@ final readonly class SaveProductCommandHandler implements CommandHandler
         );
     }
 }
-

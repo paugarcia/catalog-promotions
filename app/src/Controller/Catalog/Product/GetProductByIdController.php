@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller\Catalog\Product;
 
 use Catalog\Product\Application\Queries\GetProductById\GetProductByIdQuery;
@@ -14,8 +16,8 @@ final class GetProductByIdController
     {
         try {
             $product = $getProductById->handle(new GetProductByIdQuery($productId));
-        } catch (InvalidUuidException $e) {
-            return new JsonResponse(['message' => '[Error] ' . $e->getMessage()], Response::HTTP_BAD_REQUEST);
+        } catch (InvalidUuidException $exception) {
+            return new JsonResponse(['message' => '[Error] ' . $exception->getMessage()], Response::HTTP_BAD_REQUEST);
         }
 
         if ($product === null) {

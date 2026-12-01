@@ -11,16 +11,18 @@ use Catalog\Product\Domain\ValueObjects\DiscountPercentage;
 use Catalog\Product\Domain\ValueObjects\ProductSku;
 use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\TestCase;
+use Symfony\Bundle\FrameworkBundle\Test\TestContainer;
 
 final class ProductDiscountDoctrineRepositoryTest extends TestCase
 {
     public function testPersistsAndReadsDiscounts(): void
     {
-        $sku = new ProductSku('discount-test-' . bin2hex(random_bytes(6)));
-        $discount = ProductDiscount::create(new DiscountPercentage(12), $sku, null);
+        $productSku = new ProductSku('discount-test-' . bin2hex(random_bytes(6)));
+        $discount = ProductDiscount::create(new DiscountPercentage(12), $productSku, null);
         $kernel = new Kernel('test', true);
         $kernel->boot();
         $container = $kernel->getContainer()->get('test.service_container');
+        self::assertInstanceOf(TestContainer::class, $container);
         $repository = $container->get(ProductDiscountRepository::class);
         $connection = $container->get('doctrine.dbal.default_connection');
 
@@ -32,13 +34,13 @@ final class ProductDiscountDoctrineRepositoryTest extends TestCase
 
             $savedDiscounts = array_filter(
                 $repository->getAll(),
-                static fn (ProductDiscount $savedDiscount): bool => $savedDiscount->productSku()?->value() === $sku->value()
+                static fn (ProductDiscount $savedDiscount): bool => $savedDiscount->productSku()?->value() === $productSku->value()
             );
 
             self::assertCount(1, $savedDiscounts);
             self::assertSame($discount->toArray(), array_values($savedDiscounts)[0]->toArray());
         } finally {
-            $connection->delete('product_discounts', ['sku' => $sku->value()]);
+            $connection->delete('product_discounts', ['sku' => $productSku->value()]);
             $kernel->shutdown();
         }
     }

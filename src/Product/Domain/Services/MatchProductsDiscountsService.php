@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Catalog\Product\Domain\Services;
 
 use Catalog\Product\Domain\Product;
@@ -12,18 +14,32 @@ use Catalog\Shared\Domain\ValueObjects\Currency;
 final readonly class MatchProductsDiscountsService
 {
     /**
-     * @param Product[] $products
-     * @param ProductDiscount[] $discounts
-     * @return array
+     * @param array<string, Product> $products
+     * @param list<ProductDiscount> $discounts
+     * @return array<string, array{
+     *     productId: string,
+     *     sku: string,
+     *     name: string,
+     *     category: string,
+     *     price: array{
+     *         original: int,
+     *         final: int,
+     *         currency: string,
+     *         discount_percentage: string|null
+     *     }
+     * }>
      */
     public function __invoke(array $products, array $discounts): array
     {
         return array_map(
             function (Product $product) use ($discounts): array {
-                $productArray = $product->toArray();
-                $productArray['price'] = $this->matchProductBestDiscount($product, $discounts)->toArray();
-
-                return $productArray;
+                return [
+                    'productId' => $product->productId()->value(),
+                    'sku' => $product->productSku()->value(),
+                    'name' => $product->productName()->value(),
+                    'category' => $product->productCategory()->value(),
+                    'price' => $this->matchProductBestDiscount($product, $discounts)->toArray(),
+                ];
             },
             $products
         );
@@ -31,8 +47,7 @@ final readonly class MatchProductsDiscountsService
 
     /**
      * @param Product $product
-     * @param ProductDiscount[] $discounts
-     * @return ProductPriceSummary
+     * @param list<ProductDiscount> $discounts
      */
     private function matchProductBestDiscount(Product $product, array $discounts): ProductPriceSummary
     {
@@ -58,7 +73,7 @@ final readonly class MatchProductsDiscountsService
         return ProductPriceSummary::create(
             $product->productPrice(),
             new ProductPrice($bestPrice),
-            Currency::EUR,
+            Currency::Eur,
             $bestDiscount !== null ? new ProductPriceDiscountPercentage($bestDiscount) : null
         );
     }
