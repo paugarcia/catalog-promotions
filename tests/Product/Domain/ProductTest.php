@@ -56,13 +56,13 @@ class ProductTest extends CatalogTest
 
         $this->expectException(InvalidProductSkuException::class);
 
-        self::assertInstanceOf(Product::class, new Product(
+        $product = new Product(
             new ProductId($productId),
             new ProductSku($productSku),
             new ProductName($name),
             new ProductCategory($category),
             new ProductPrice($price)
-        ));
+        );
     }
 
     public function testProductWithoutNameShouldNotBeCreated(): void
@@ -75,13 +75,13 @@ class ProductTest extends CatalogTest
 
         $this->expectException(InvalidProductNameException::class);
 
-        self::assertInstanceOf(Product::class, new Product(
+        $product = new Product(
             new ProductId($productId),
             new ProductSku($productSku),
             new ProductName($name),
             new ProductCategory($category),
             new ProductPrice($price)
-        ));
+        );
     }
 
     public function testProductWithoutCategoryShouldNotBeCreated(): void
@@ -94,13 +94,13 @@ class ProductTest extends CatalogTest
 
         $this->expectException(InvalidProductCategoryException::class);
 
-        self::assertInstanceOf(Product::class, new Product(
+        $product = new Product(
             new ProductId($productId),
             new ProductSku($productSku),
             new ProductName($name),
             new ProductCategory($category),
             new ProductPrice($price)
-        ));
+        );
     }
 
     public function testProductWithPriceLessThan0ShouldNotBeCreated(): void
@@ -113,13 +113,13 @@ class ProductTest extends CatalogTest
 
         $this->expectException(InvalidProductPriceException::class);
 
-        self::assertInstanceOf(Product::class, new Product(
+        $product = new Product(
             new ProductId($productId),
             new ProductSku($productSku),
             new ProductName($name),
             new ProductCategory($category),
             new ProductPrice($price)
-        ));
+        );
     }
 
     public function testProductWithInvalidIdShouldNotBeCreated(): void
