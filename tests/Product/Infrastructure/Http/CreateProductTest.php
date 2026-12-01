@@ -6,6 +6,7 @@ use App\Kernel;
 use Catalog\Product\Application\Commands\SaveProduct\SaveProductApplicationService;
 use Catalog\Product\Application\Commands\SaveProduct\SaveProductCommandHandler;
 use Catalog\Product\Infrastructure\Persistence\Memory\ProductInMemoryRepository;
+use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -36,6 +37,48 @@ final class CreateProductTest extends TestCase
             [self::ID, '{"sku":"x","name":"x","category":"x","price":0}'],
         ] as [$id, $body]) {
             self::assertSame(400, $this->request($id, $body)->getStatusCode());
+        }
+    }
+
+    public function testPersistsProductsAcrossApiRequests(): void
+    {
+        $id = sprintf('30000000-0000-4000-8000-%012d', random_int(1, 999999999999));
+        $sku = 'api-' . bin2hex(random_bytes(6));
+        $body = json_encode([
+            'sku' => $sku,
+            'name' => 'Persistent API product',
+            'category' => 'api-test',
+            'price' => 12345,
+        ], JSON_THROW_ON_ERROR);
+
+        try {
+            self::assertSame(Response::HTTP_CREATED, $this->request($id, $body)->getStatusCode());
+
+            $productResponse = $this->getProduct($id);
+            self::assertSame(Response::HTTP_OK, $productResponse->getStatusCode());
+            self::assertSame($sku, json_decode($productResponse->getContent(), true)['sku']);
+            self::assertSame(Response::HTTP_CONFLICT, $this->request($id, $body)->getStatusCode());
+        } finally {
+            $kernel = new Kernel('test', true);
+            $kernel->boot();
+
+            try {
+                $connection = $kernel->getContainer()->get('test.service_container')->get('doctrine.dbal.default_connection');
+                self::assertInstanceOf(Connection::class, $connection);
+                $connection->delete('products', ['id' => $id]);
+            } finally {
+                $kernel->shutdown();
+            }
+        }
+    }
+
+    private function getProduct(string $id): Response
+    {
+        $kernel = new Kernel('test', true);
+        try {
+            return $kernel->handle(Request::create('/api/products/' . $id, 'GET'));
+        } finally {
+            $kernel->shutdown();
         }
     }
 
