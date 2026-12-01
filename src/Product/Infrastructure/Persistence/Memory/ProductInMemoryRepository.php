@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Catalog\Product\Infrastructure\Persistence\Memory;
 
 use Catalog\Product\Domain\Product;
@@ -12,6 +14,15 @@ use Catalog\Product\Domain\ValueObjects\ProductSku;
 
 final class ProductInMemoryRepository implements ProductRepository
 {
+    /**
+     * @var array<string, array{
+     *     productId: string,
+     *     sku: string,
+     *     name: string,
+     *     category: string,
+     *     price: int
+     * }>
+     */
     private array $products = [
         '000001' => [
             'productId' => '10000000-0000-4000-8000-000000000001',
@@ -50,6 +61,7 @@ final class ProductInMemoryRepository implements ProductRepository
         ],
     ];
 
+    /** @return array<string, Product> */
     public function getAll(): array
     {
         $productsList = [];
@@ -95,22 +107,23 @@ final class ProductInMemoryRepository implements ProductRepository
         return null;
     }
 
-    public function getBySku(ProductSku $sku): ?Product
+    public function getBySku(ProductSku $productSku): ?Product
     {
         $product = null;
 
-        if (!empty($this->products[$sku->value()])){
+        if (!empty($this->products[$productSku->value()])){
             $product = Product::create(
-                new ProductId($this->products[$sku->value()]['productId']),
-                new ProductSku($this->products[$sku->value()]['sku']),
-                new ProductName($this->products[$sku->value()]['name']),
-                new ProductCategory($this->products[$sku->value()]['category']),
-                new ProductPrice($this->products[$sku->value()]['price'])
+                new ProductId($this->products[$productSku->value()]['productId']),
+                new ProductSku($this->products[$productSku->value()]['sku']),
+                new ProductName($this->products[$productSku->value()]['name']),
+                new ProductCategory($this->products[$productSku->value()]['category']),
+                new ProductPrice($this->products[$productSku->value()]['price'])
             );
         }
 
         return $product;
     }
+    /** @return array<string, Product> */
     public function getByProductCategory(ProductCategory $category): array
     {
         $productsList = [];

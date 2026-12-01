@@ -1,0 +1,9 @@
+parameters:
+    level: 9
+    paths:
+        - src
+        - app/src
+        - app/public
+        - tests
+        - migrations
+    tmpDir: var/phpstan

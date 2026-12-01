@@ -33,6 +33,7 @@ only.
 ## TESTS
 - Run the complete suite: `make test`
 - Generate an HTML coverage report in `build/test/phpunit/`: `make coverage-html`
+- Run PHPStan level 9: `make phpstan`
 
 ## SPEC-DRIVEN DEVELOPMENT
 - This project is beginning to adopt Spec-Driven Development (SDD): define the expected behavior and acceptance criteria before implementation.

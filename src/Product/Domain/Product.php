@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Catalog\Product\Domain;
 
 use Catalog\Product\Domain\ValueObjects\ProductCategory;
@@ -59,6 +61,15 @@ final class Product
         return $this->toArray() === $other->toArray();
     }
 
+    /**
+     * @return array{
+     *     productId: string,
+     *     sku: string,
+     *     name: string,
+     *     category: string,
+     *     price: int
+     * }
+     */
     public function toArray(): array
     {
         return [

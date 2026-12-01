@@ -4,7 +4,7 @@
 
 After strict types are added in the initial phase, convention cleanups remain in the Catalog domain and application:
 
-- Variables up to three characters long appear in five PHP files under `src/`: product and discount commands, `ProductRepository`, `ProductSku`, and `ProductInMemoryRepository`.
+- Variables up to three characters long appear in six PHP files under `src/`: product and discount commands, `ProductRepository`, `ProductSku`, `ProductInMemoryRepository`, and the newly added `ProductDoctrineRepository`.
 - The duplicate-ID check is inline in `SaveProductApplicationService`, although an equivalent unused helper exists.
 - The `Currency` enum uses the uppercase case `EUR`, contrary to the PascalCase rule; its external value `'EUR'` must remain unchanged.
 - Nine files under `src/` do not end in LF: seven product exceptions, `ProductDiscount.php`, and `ProductDiscountRepository.php`. The four `src/Shared/Application/` contracts without LF are also owned by this workstream.
@@ -39,6 +39,8 @@ Owner of all `src/**` files and these tests, if they need updates:
 - `tests/Shared/Domain/ValueObjects/CurrencyTest.php`
 - `tests/Product/Domain/ProductTest.php`
 - `tests/Product/Application/Commands/SaveProductBehaviourTest.php`
+- `tests/Product/Infrastructure/Persistence/Doctrine/ProductDoctrineRepositoryTest.php`
+- `tests/Product/Infrastructure/Persistence/Doctrine/ProductDiscountDoctrineRepositoryTest.php`
 
 Short identifiers in this workstream appear in:
 
@@ -47,6 +49,9 @@ Short identifiers in this workstream appear in:
 - `src/Product/Domain/Repository/ProductRepository.php`
 - `src/Product/Domain/ValueObjects/ProductSku.php`
 - `src/Product/Infrastructure/Persistence/Memory/ProductInMemoryRepository.php`
+- `src/Product/Infrastructure/Persistence/Doctrine/ProductDoctrineRepository.php`
+
+The two Doctrine persistence tests are listed above because their `$sku` variables are also renamed to `$productSku`.
 
 The `src/` files that need a final LF are:
 

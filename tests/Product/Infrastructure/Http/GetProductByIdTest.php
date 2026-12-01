@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Product\Infrastructure\Http;
 
 use App\Kernel;
@@ -13,6 +15,7 @@ use Catalog\Product\Domain\ValueObjects\ProductName;
 use Catalog\Product\Domain\ValueObjects\ProductCategory;
 use Catalog\Product\Domain\ValueObjects\ProductPrice;
 use PHPUnit\Framework\TestCase;
+use Symfony\Bundle\FrameworkBundle\Test\TestContainer;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -30,19 +33,21 @@ final class GetProductByIdTest extends TestCase
         $repository = $this->createMock(ProductRepository::class);
         $repository->expects(self::once())
             ->method('getById')
-            ->with(self::callback(fn (ProductId $id) => $id->value() === $product->productId()->value()))
+            ->with(self::callback(fn (ProductId $productId) => $productId->value() === $product->productId()->value()))
             ->willReturn($product);
 
         $response = $this->request('/api/products/' . $product->productId()->value(), 'GET', $repository);
 
         self::assertSame(Response::HTTP_OK, $response->getStatusCode());
+        $responseContent = $response->getContent();
+        self::assertNotFalse($responseContent);
         self::assertSame([
             'productId' => $product->productId()->value(),
             'sku' => $product->productSku()->value(),
             'name' => $product->productName()->value(),
             'category' => $product->productCategory()->value(),
             'price' => $product->productPrice()->value(),
-        ], json_decode($response->getContent(), true));
+        ], json_decode($responseContent, true, 512, JSON_THROW_ON_ERROR));
     }
 
     public function testReturnsNotFoundForUnknownId(): void
@@ -68,7 +73,9 @@ final class GetProductByIdTest extends TestCase
         try {
             if ($repository !== null) {
                 $kernel->boot();
-                $kernel->getContainer()->get('test.service_container')->set(GetProductByIdQueryHandler::class, new GetProductByIdQueryHandler(new GetProductByIdApplicationService($repository)));
+                $testContainer = $kernel->getContainer()->get('test.service_container');
+                self::assertInstanceOf(TestContainer::class, $testContainer);
+                $testContainer->set(GetProductByIdQueryHandler::class, new GetProductByIdQueryHandler(new GetProductByIdApplicationService($repository)));
             }
             return $kernel->handle(Request::create($path, $method));
         } finally {

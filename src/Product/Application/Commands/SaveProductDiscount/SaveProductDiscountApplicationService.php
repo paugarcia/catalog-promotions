@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Catalog\Product\Application\Commands\SaveProductDiscount;
 
 use Catalog\Product\Domain\ProductDiscount;

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Catalog\Shared\Domain\ValueObjects;
 
 use Catalog\Shared\Domain\Exceptions\InvalidUuidException;

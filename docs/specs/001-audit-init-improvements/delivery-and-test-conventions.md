@@ -4,8 +4,8 @@
 
 After strict types are added in the initial phase, the audit found a small set of convention fixes in controllers, the entrypoint, and tests:
 
-- Three controllers use `$e` for exception variables; two tests use short identifiers such as `$id`.
-- Two test methods have no explicit return type (`testProductShouldBeSaved()` is assigned to the domain workstream; `CatalogTest::__construct()` belongs to this one).
+- Three controllers use `$e` for exception variables; HTTP tests use short identifiers such as `$id` and `$sku`.
+- `testProductShouldBeSaved()` has no explicit return type and is assigned to the domain workstream. `CatalogTest` initializes Faker in its constructor, but PHP constructors cannot declare a return type.
 - The closure in `app/public/index.php` has a typed parameter but no explicit return type.
 - One PHP file under `tests/` does not end in LF: `tests/Shared/TestInfrastructure/CatalogTest.php`.
 
@@ -23,8 +23,8 @@ HTTP adapters continue translating use cases into the same responses, and tests 
 ## Acceptance Criteria
 
 - Given an exception caught as `$e` in an included controller, when it is renamed, then it becomes `$exception` in the declaration and every usage without changing the HTTP response.
-- Given a short identifier in an included test, when it is renamed, then it describes the value (for example, `$id` becomes `$productId`) and all test references are updated.
-- Given `CatalogTest::__construct()`, when its signature is completed, then it declares `: void` and Faker generator initialization continues to work.
+- Given a short identifier in an included test, when it is renamed, then it describes the value (for example, `$id` becomes `$productId` and `$sku` becomes `$productSku`) and all test references are updated.
+- Given `CatalogTest` initializes Faker in its constructor, when this convention is applied, then initialization moves to `setUp(): void` (constructors cannot declare return types) and runs before each test.
 - Given the closure in `app/public/index.php`, when its signature is completed, then it declares the correct return type (`Kernel`) and Symfony Runtime still creates the kernel without changing startup behavior.
 - Given `tests/Shared/TestInfrastructure/CatalogTest.php`, when the change is complete, then the file ends in LF.
 - Given the Docker test environment, when `make test` is run, then all existing tests pass without changes to routes or HTTP responses.

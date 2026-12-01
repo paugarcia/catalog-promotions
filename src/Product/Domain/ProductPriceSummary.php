@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Catalog\Product\Domain;
 
 use Catalog\Product\Domain\ValueObjects\ProductPrice;
@@ -46,6 +48,14 @@ final class ProductPriceSummary
         return $this->discountPercentage;
     }
 
+    /**
+     * @return array{
+     *     original: int,
+     *     final: int,
+     *     currency: string,
+     *     discount_percentage: string|null
+     * }
+     */
     public function toArray(): array
     {
         return [

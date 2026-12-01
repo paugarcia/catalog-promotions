@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller\Catalog\Product;
 
 use Catalog\Product\Application\Commands\SaveProduct\SaveProductCommand;
@@ -16,7 +18,7 @@ final class CreateProductController
     {
         try {
             $data = json_decode($request->getContent(), true, 512, JSON_THROW_ON_ERROR);
-        } catch (\JsonException $e) {
+        } catch (\JsonException $exception) {
             return new JsonResponse(['message' => 'Invalid JSON body.'], Response::HTTP_BAD_REQUEST);
         }
 
@@ -28,10 +30,10 @@ final class CreateProductController
 
         try {
             $handler->handle(new SaveProductCommand($productId, $data['sku'], $data['name'], $data['category'], $data['price']));
-        } catch (ProductAlreadyExistByIdException | ProductAlreadyExistBySkuException $e) {
-            return new JsonResponse(['message' => '[Error] ' . $e->getMessage()], Response::HTTP_CONFLICT);
-        } catch (\DomainException $e) {
-            return new JsonResponse(['message' => '[Error] ' . $e->getMessage()], Response::HTTP_BAD_REQUEST);
+        } catch (ProductAlreadyExistByIdException | ProductAlreadyExistBySkuException $exception) {
+            return new JsonResponse(['message' => '[Error] ' . $exception->getMessage()], Response::HTTP_CONFLICT);
+        } catch (\DomainException $exception) {
+            return new JsonResponse(['message' => '[Error] ' . $exception->getMessage()], Response::HTTP_BAD_REQUEST);
         }
 
         return new JsonResponse(null, Response::HTTP_CREATED, ['Location' => '/api/products/' . $productId]);

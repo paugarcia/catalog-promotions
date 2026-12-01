@@ -1,24 +1,26 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Catalog\Product\Domain\ValueObjects;
 
 use Catalog\Product\Domain\Exceptions\InvalidProductSkuException;
 
 final readonly class ProductSku
 {
-    public function __construct(private string $sku)
+    public function __construct(private string $productSku)
     {
-        $this->validateSku($sku);
+        $this->validateSku($productSku);
     }
 
     public function value(): string
     {
-        return $this->sku;
+        return $this->productSku;
     }
 
-    private function validateSku(string $sku): void
+    private function validateSku(string $productSku): void
     {
-        if (trim($sku) === '') {
+        if (trim($productSku) === '') {
             throw new InvalidProductSkuException("Invalid product sku, can't be empty.");
         }
     }

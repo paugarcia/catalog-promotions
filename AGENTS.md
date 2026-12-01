@@ -9,7 +9,7 @@
 ## Write maintainable PHP
 
 - Start every PHP file with `declare(strict_types=1);`.
-- Give every method typed parameters and an explicit return type. The intended static-analysis bar is PHPStan level 9; it is not configured in this repository yet.
+- Give every method typed parameters and an explicit return type. Run PHPStan level 9 with `make phpstan`, which executes `vendor/bin/phpstan analyse --configuration=phpstan.neon --no-progress` in Docker.
 - Spell enum cases in PascalCase, reserving SCREAMING_SNAKE_CASE for class constants. For string-backed enums, use SCREAMING_SNAKE_CASE values and keep each value consistent with its case's meaning. Ensure code resolving external strings handles unsupported values, since `from()` raises `ValueError` when no case matches.
 - Keep methods focused. When a method accumulates distinct steps, move them into small, semantically named methods; place each responsibility where it belongs rather than adding abstractions without a need.
 - Use descriptive variable names longer than three characters; avoid abbreviations that hide what a value represents.

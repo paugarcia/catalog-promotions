@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Catalog\Product\Domain;
 
 use Catalog\Product\Domain\Exceptions\InvalidProductDiscountException;
@@ -40,12 +42,15 @@ final class ProductDiscount
         return $this->productCategory;
     }
 
+    /**
+     * @return array{percentage: int, sku: string|null, category: string|null}
+     */
     public function toArray(): array
     {
         return [
             'percentage' => $this->discountPercentage()->value(),
-            'sku' => (null !== $this->productSku) ? $this->productSku()->value() : null,
-            'category' => (null !== $this->productCategory) ? $this->productCategory()->value() : null,
+            'sku' => $this->productSku?->value(),
+            'category' => $this->productCategory?->value(),
         ];
     }
 

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Catalog\Product\Application\Commands\SaveProduct;
 
 use Catalog\Shared\Application\Command;
@@ -8,7 +10,7 @@ final readonly class SaveProductCommand implements Command
 {
     public function __construct(
         private string $productId,
-        private string $sku,
+        private string $productSku,
         private string $name,
         private string $category,
         private int $price,
@@ -23,7 +25,7 @@ final readonly class SaveProductCommand implements Command
 
     public function sku(): string
     {
-        return $this->sku;
+        return $this->productSku;
     }
 
     public function name(): string

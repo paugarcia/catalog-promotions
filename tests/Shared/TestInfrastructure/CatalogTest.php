@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Shared\TestInfrastructure;
 
 use Faker\Factory;
@@ -9,10 +11,10 @@ abstract class CatalogTest extends TestCase
 {
     protected \Faker\Generator $faker;
 
-    public function __construct()
+    protected function setUp(): void
     {
+        parent::setUp();
         $this->faker = Factory::create('es_ES');
-        parent::__construct();
     }
 
 }

@@ -1,11 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Catalog\Product\Application\Queries\GetProductsWithDiscounts;
 
 use Catalog\Product\Domain\Services\MatchProductsDiscountsService;
 use Catalog\Product\Domain\ValueObjects\ProductCategory;
 use Catalog\Shared\Application\QueryHandler;
-use Catalog\Shared\Application\Query;
 
 final readonly class GetProductsWithDiscountsQueryHandler implements QueryHandler
 {
@@ -16,25 +17,36 @@ final readonly class GetProductsWithDiscountsQueryHandler implements QueryHandle
     {
     }
 
-    public function handle(Query $query): array
+    /**
+     * @return array<string, array{
+     *     productId: string,
+     *     sku: string,
+     *     name: string,
+     *     category: string,
+     *     price: array{
+     *         original: int,
+     *         final: int,
+     *         currency: string,
+     *         discount_percentage: string|null
+     *     }
+     * }>
+     */
+    public function handle(GetProductsWithDiscountsQuery $query): array
     {
         $response = [];
-        if(null !== $query->filterCategory()){
+        if ($query->filterCategory() !== null) {
             $productCategoryToFilter = new ProductCategory($query->filterCategory());
             $products = $this->applicationService->getAllProductsByCategory($productCategoryToFilter);
-        }else{
+        } else {
             $products = $this->applicationService->getAllProducts();
         }
 
         $productsDiscounts = $this->applicationService->getAllDiscounts();
 
-        if(!empty($products)){
+        if (!empty($products)) {
             $response = ($this->matchProductsDiscountsService)($products, $productsDiscounts);
         }
 
         return $response;
     }
-
-
-
 }

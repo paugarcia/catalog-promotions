@@ -22,6 +22,7 @@ final readonly class ProductDoctrineRepository implements ProductRepository
     {
     }
 
+    /** @return array<string, Product> */
     public function getAll(): array
     {
         $products = [];
@@ -67,16 +68,17 @@ final readonly class ProductDoctrineRepository implements ProductRepository
         return $productData === false ? null : $this->hydrateProduct($productData);
     }
 
-    public function getBySku(ProductSku $sku): ?Product
+    public function getBySku(ProductSku $productSku): ?Product
     {
         $productData = $this->connection->fetchAssociative(
             'SELECT * FROM products WHERE sku = ?',
-            [$sku->value()]
+            [$productSku->value()]
         );
 
         return $productData === false ? null : $this->hydrateProduct($productData);
     }
 
+    /** @return array<string, Product> */
     public function getByProductCategory(ProductCategory $category): array
     {
         $products = [];
@@ -94,17 +96,31 @@ final readonly class ProductDoctrineRepository implements ProductRepository
         return $products;
     }
 
-    /**
-     * @param array{id: string, sku: string, name: string, category: string, price: int|string} $productData
-     */
+    /** @param array<string, mixed> $productData */
     private function hydrateProduct(array $productData): Product
     {
+        $productId = $productData['id'] ?? null;
+        $productSku = $productData['sku'] ?? null;
+        $productName = $productData['name'] ?? null;
+        $productCategory = $productData['category'] ?? null;
+        $price = $productData['price'] ?? null;
+
+        if (
+            !is_string($productId)
+            || !is_string($productSku)
+            || !is_string($productName)
+            || !is_string($productCategory)
+            || (!is_int($price) && (!is_string($price) || !ctype_digit($price)))
+        ) {
+            throw new \UnexpectedValueException('The product row has an invalid shape.');
+        }
+
         return Product::create(
-            new ProductId($productData['id']),
-            new ProductSku($productData['sku']),
-            new ProductName($productData['name']),
-            new ProductCategory($productData['category']),
-            new ProductPrice((int) $productData['price'])
+            new ProductId($productId),
+            new ProductSku($productSku),
+            new ProductName($productName),
+            new ProductCategory($productCategory),
+            new ProductPrice((int) $price)
         );
     }
 }

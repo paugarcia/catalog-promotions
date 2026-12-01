@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Shared\Domain\ValueObjects;
 
 use Catalog\Shared\Domain\ValueObjects\Currency;
@@ -10,19 +12,17 @@ class CurrencyTest extends CatalogTest
 {
     public function testCurrencyShouldBeCreated(): void
     {
-        $currency = Currency::EUR;
+        $currency = Currency::Eur;
 
         $this->assertInstanceOf(Currency::class, $currency);
         $this->assertSame('EUR', $currency->value);
+        $this->assertSame(Currency::Eur, Currency::tryFrom('EUR'));
     }
 
-    public function testCurrencyWithoutValueShouldNotBeCreated(): void
+    public function testCurrencyWithUnsupportedExternalValueShouldNotBeCreated(): void
     {
-        $this->assertNull(Currency::tryFrom(''));
-    }
+        $unsupportedCurrency = $this->faker->word() . '-unsupported';
 
-    public function testCurrencyWithNotValidCurrencyShouldNotBeCreated():void
-    {
-        $this->assertNull(Currency::tryFrom('USD'));
+        $this->assertNull(Currency::tryFrom($unsupportedCurrency));
     }
 }
