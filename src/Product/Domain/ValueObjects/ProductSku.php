@@ -5,17 +5,14 @@ declare(strict_types=1);
 namespace Catalog\Product\Domain\ValueObjects;
 
 use Catalog\Product\Domain\Exceptions\InvalidProductSkuException;
+use Catalog\Shared\Domain\ValueObjects\StringValueObject;
 
-final readonly class ProductSku
+final readonly class ProductSku extends StringValueObject
 {
-    public function __construct(private string $productSku)
+    public function __construct(string $productSku)
     {
+        parent::__construct($productSku);
         $this->validateSku($productSku);
-    }
-
-    public function value(): string
-    {
-        return $this->productSku;
     }
 
     private function validateSku(string $productSku): void

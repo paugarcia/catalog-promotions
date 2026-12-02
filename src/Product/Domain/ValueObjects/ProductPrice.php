@@ -5,17 +5,14 @@ declare(strict_types=1);
 namespace Catalog\Product\Domain\ValueObjects;
 
 use Catalog\Product\Domain\Exceptions\InvalidProductPriceException;
+use Catalog\Shared\Domain\ValueObjects\IntegerValueObject;
 
-final readonly class ProductPrice
+final readonly class ProductPrice extends IntegerValueObject
 {
-    public function __construct(private int $price)
+    public function __construct(int $price)
     {
+        parent::__construct($price);
         $this->validateProductPrice($price);
-    }
-
-    public function value(): int
-    {
-        return $this->price;
     }
 
     private function validateProductPrice(int $price): void

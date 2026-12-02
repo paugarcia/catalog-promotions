@@ -5,23 +5,19 @@ declare(strict_types=1);
 namespace Catalog\Product\Domain\ValueObjects;
 
 use Catalog\Product\Domain\Exceptions\InvalidProductPriceDiscountPercentageException;
+use Catalog\Shared\Domain\ValueObjects\StringValueObject;
 
-
-final readonly class ProductPriceDiscountPercentage
+final readonly class ProductPriceDiscountPercentage extends StringValueObject
 {
-    public function __construct(private string $productPriceDiscountPercentage)
+    public function __construct(string $productPriceDiscountPercentage)
     {
-        $this->validateFormat();
+        parent::__construct($productPriceDiscountPercentage);
+        $this->validateFormat($productPriceDiscountPercentage);
     }
 
-    public function value(): string
+    private function validateFormat(string $productPriceDiscountPercentage): void
     {
-        return $this->productPriceDiscountPercentage;
-    }
-
-    private function validateFormat(): void
-    {
-        if (substr($this->productPriceDiscountPercentage, -1) !== '%') {
+        if (substr($productPriceDiscountPercentage, -1) !== '%') {
             throw new InvalidProductPriceDiscountPercentageException(
                 "Invalid format in ProductPriceDiscountPercentage, must end with '%'"
             );
