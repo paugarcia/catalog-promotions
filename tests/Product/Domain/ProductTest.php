@@ -6,13 +6,17 @@ namespace App\Tests\Product\Domain;
 
 use App\Tests\Shared\TestInfrastructure\CatalogTest;
 use Catalog\Category\Domain\ValueObjects\CategoryId;
+use Catalog\Product\Domain\Exceptions\InvalidDiscountPercentageException;
 use Catalog\Product\Domain\Exceptions\InvalidProductNameException;
 use Catalog\Product\Domain\Exceptions\InvalidProductPriceException;
+use Catalog\Product\Domain\Exceptions\InvalidProductPriceDiscountPercentageException;
 use Catalog\Product\Domain\Exceptions\InvalidProductSkuException;
 use Catalog\Product\Domain\Product;
+use Catalog\Product\Domain\ValueObjects\DiscountPercentage;
 use Catalog\Product\Domain\ValueObjects\ProductId;
 use Catalog\Product\Domain\ValueObjects\ProductName;
 use Catalog\Product\Domain\ValueObjects\ProductPrice;
+use Catalog\Product\Domain\ValueObjects\ProductPriceDiscountPercentage;
 use Catalog\Product\Domain\ValueObjects\ProductSku;
 use Catalog\Shared\Domain\Exceptions\InvalidUuidException;
 
@@ -93,5 +97,34 @@ final class ProductTest extends CatalogTest
         $this->expectException(InvalidUuidException::class);
 
         new ProductId('not-a-uuid');
+    }
+
+    public function testDiscountPercentageReturnsItsValueAndStringRepresentation(): void
+    {
+        $discountPercentage = new DiscountPercentage(12);
+
+        self::assertSame(12, $discountPercentage->value());
+        self::assertSame('12%', (string) $discountPercentage);
+    }
+
+    public function testDiscountPercentageOutsideRangeShouldNotBeCreated(): void
+    {
+        $this->expectException(InvalidDiscountPercentageException::class);
+
+        new DiscountPercentage(0);
+    }
+
+    public function testProductPriceDiscountPercentageReturnsItsValue(): void
+    {
+        $discountPercentage = new ProductPriceDiscountPercentage('12%');
+
+        self::assertSame('12%', $discountPercentage->value());
+    }
+
+    public function testProductPriceDiscountPercentageWithoutPercentSuffixShouldNotBeCreated(): void
+    {
+        $this->expectException(InvalidProductPriceDiscountPercentageException::class);
+
+        new ProductPriceDiscountPercentage('12');
     }
 }

@@ -5,17 +5,14 @@ declare(strict_types=1);
 namespace Catalog\Product\Domain\ValueObjects;
 
 use Catalog\Product\Domain\Exceptions\InvalidProductNameException;
+use Catalog\Shared\Domain\ValueObjects\StringValueObject;
 
-final readonly class ProductName
+final readonly class ProductName extends StringValueObject
 {
-    public function __construct(private string $name)
+    public function __construct(string $name)
     {
+        parent::__construct($name);
         $this->validateName($name);
-    }
-
-    public function value(): string
-    {
-        return $this->name;
     }
 
     private function validateName(string $name): void
