@@ -6,6 +6,18 @@
 - Keep commands and queries on their separate paths. Extend the nearby project pattern before introducing a new abstraction or layer.
 - Read the [README](./README.md) for setup, API behavior, and available commands instead of restating those details here.
 
+## Create coherent commits
+
+- Create commits only when the user explicitly asks for them or the requested workflow requires them.
+- Before staging, inspect the repository status and staged and unstaged diffs. Commit only changes in scope; do not stage unreviewed changes with a blanket `git add -A`.
+- Group changes by coherent intent and dependency, not mechanically by file, layer, or directory. A single functional change may include its domain, application, adapter, and related test changes.
+- Keep tests with the change they verify. Use a separate test commit only when the tests are an independent change.
+- Split unrelated changes into separate commits. Order dependent commits so each is understandable and, where practical, leaves the project in a working state. Do not split commits just to distribute files evenly.
+- Follow the commit-message convention already used in the repository. Use a concise subject; add a body when it helps explain the reason for the change.
+- Run the relevant validation before committing. After committing, check the working-tree status and report the commits created and validation run.
+- Do not push, amend, rewrite existing history, or bypass hooks without the user's explicit approval. If hooks modify files or block a commit, report what happened rather than automatically creating another commit.
+- Ask the user only when the intended scope or grouping is materially ambiguous; otherwise, use your judgment and create the coherent commits requested.
+
 ## Write maintainable PHP
 
 - Start every PHP file with `declare(strict_types=1);`.
