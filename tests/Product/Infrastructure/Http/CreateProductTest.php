@@ -11,7 +11,6 @@ use Catalog\Category\Domain\ValueObjects\CategoryActive;
 use Catalog\Category\Domain\ValueObjects\CategoryId;
 use Catalog\Category\Domain\ValueObjects\CategoryName;
 use Catalog\Category\Domain\ValueObjects\CategoryReference;
-use Catalog\Category\Infrastructure\Persistence\Memory\CategoryInMemoryRepository;
 use Catalog\Product\Application\Commands\SaveProduct\SaveProductApplicationService;
 use Catalog\Product\Application\Commands\SaveProduct\SaveProductCommandHandler;
 use Catalog\Product\Infrastructure\Persistence\Memory\ProductInMemoryRepository;
@@ -148,7 +147,7 @@ final class CreateProductTest extends TestCase
                 $testContainer->set(
                     SaveProductCommandHandler::class,
                     new SaveProductCommandHandler(
-                        new SaveProductApplicationService($repository, new CategoryInMemoryRepository())
+                        new SaveProductApplicationService($repository, $this->createCategoryRepository())
                     )
                 );
             }
@@ -165,5 +164,22 @@ final class CreateProductTest extends TestCase
         } finally {
             $kernel->shutdown();
         }
+    }
+
+    private function createCategoryRepository(): CategoryRepository
+    {
+        $categoryRepository = $this->createMock(CategoryRepository::class);
+        $categoryRepository->method('getByReference')->willReturnCallback(
+            static fn (CategoryReference $reference): ?Category => $reference->value() === 'boots'
+                ? Category::create(
+                    new CategoryId('20000000-0000-4000-8000-000000000001'),
+                    new CategoryName('boots'),
+                    new CategoryReference('boots'),
+                    new CategoryActive(true),
+                )
+                : null
+        );
+
+        return $categoryRepository;
     }
 }

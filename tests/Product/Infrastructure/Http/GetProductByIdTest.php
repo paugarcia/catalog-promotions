@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace App\Tests\Product\Infrastructure\Http;
 
 use App\Kernel;
+use Catalog\Category\Domain\Category;
+use Catalog\Category\Domain\Repository\CategoryRepository;
+use Catalog\Category\Domain\ValueObjects\CategoryActive;
 use Catalog\Category\Domain\ValueObjects\CategoryId;
-use Catalog\Category\Infrastructure\Persistence\Memory\CategoryInMemoryRepository;
+use Catalog\Category\Domain\ValueObjects\CategoryName;
+use Catalog\Category\Domain\ValueObjects\CategoryReference;
 use Catalog\Product\Application\Queries\GetProductById\GetProductByIdApplicationService;
 use Catalog\Product\Application\Queries\GetProductById\GetProductByIdQueryHandler;
 use Catalog\Product\Application\Responses\ProductResponseMapper;
@@ -89,7 +93,15 @@ final class GetProductByIdTest extends TestCase
                 $kernel->boot();
                 $testContainer = $kernel->getContainer()->get('test.service_container');
                 self::assertInstanceOf(TestContainer::class, $testContainer);
-                $categoryRepository = new CategoryInMemoryRepository();
+                $categoryRepository = $this->createMock(CategoryRepository::class);
+                $categoryRepository->method('getById')->willReturn(
+                    Category::create(
+                        new CategoryId('20000000-0000-4000-8000-000000000001'),
+                        new CategoryName('boots'),
+                        new CategoryReference('boots'),
+                        new CategoryActive(true),
+                    )
+                );
                 $testContainer->set(
                     GetProductByIdQueryHandler::class,
                     new GetProductByIdQueryHandler(
@@ -105,5 +117,6 @@ final class GetProductByIdTest extends TestCase
         } finally {
             $kernel->shutdown();
         }
+
     }
 }

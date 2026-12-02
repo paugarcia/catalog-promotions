@@ -19,15 +19,29 @@ use Catalog\Category\Domain\Exceptions\CategoryAlreadyExistByReferenceException;
 use Catalog\Category\Domain\ValueObjects\CategoryActive;
 use Catalog\Category\Domain\ValueObjects\CategoryId;
 use Catalog\Category\Domain\ValueObjects\CategoryName;
+use Catalog\Category\Domain\Repository\CategoryRepository;
 use Catalog\Category\Domain\ValueObjects\CategoryReference;
-use Catalog\Category\Infrastructure\Persistence\Memory\CategoryInMemoryRepository;
 use PHPUnit\Framework\TestCase;
 
 final class SaveCategoryBehaviourTest extends TestCase
 {
     public function testSavesAndQueriesCategory(): void
     {
-        $repository = new CategoryInMemoryRepository();
+        $category = Category::create(
+            new CategoryId('30000000-0000-4000-8000-000000000001'),
+            new CategoryName('Accessories'),
+            new CategoryReference('accessories'),
+            new CategoryActive(true),
+        );
+        $repository = $this->createMock(CategoryRepository::class);
+        $repository->expects(self::exactly(2))
+            ->method('getById')
+            ->willReturnOnConsecutiveCalls(null, $category);
+        $repository->expects(self::exactly(2))
+            ->method('getByReference')
+            ->willReturnOnConsecutiveCalls(null, $category);
+        $repository->expects(self::once())->method('save')->with(self::equalTo($category));
+        $repository->expects(self::once())->method('getAll')->willReturn([$category]);
         $commandHandler = new SaveCategoryCommandHandler(new SaveCategoryApplicationService($repository));
         $categoryId = '30000000-0000-4000-8000-000000000001';
 
@@ -49,17 +63,16 @@ final class SaveCategoryBehaviourTest extends TestCase
                 ->handle(new GetCategoryByReferenceQuery('accessories'))
                 ?->toArray()
         );
-        self::assertContains(
-            $category,
-            (new GetCategoriesQueryHandler($repository))->handle(new GetCategoriesQuery())
-        );
+        self::assertSame([$category], (new GetCategoriesQueryHandler($repository))->handle(new GetCategoriesQuery()));
     }
 
     public function testRejectsDuplicateReference(): void
     {
-        $repository = new CategoryInMemoryRepository();
+        $existingCategory = $this->createCategory('30000000-0000-4000-8000-000000000002', 'stationery');
+        $repository = $this->createMock(CategoryRepository::class);
+        $repository->expects(self::once())->method('getById')->willReturn(null);
+        $repository->expects(self::once())->method('getByReference')->willReturn($existingCategory);
         $service = new SaveCategoryApplicationService($repository);
-        $service->save($this->createCategory('30000000-0000-4000-8000-000000000002', 'stationery'));
 
         $this->expectException(CategoryAlreadyExistByReferenceException::class);
         $this->expectExceptionMessage(sprintf(
@@ -71,9 +84,12 @@ final class SaveCategoryBehaviourTest extends TestCase
 
     public function testRejectsDuplicateId(): void
     {
-        $repository = new CategoryInMemoryRepository();
-        $service = new SaveCategoryApplicationService($repository);
         $categoryId = '20000000-0000-4000-8000-000000000001';
+        $existingCategory = $this->createCategory($categoryId, 'boots');
+        $repository = $this->createMock(CategoryRepository::class);
+        $repository->expects(self::once())->method('getById')->willReturn($existingCategory);
+        $repository->expects(self::never())->method('getByReference');
+        $service = new SaveCategoryApplicationService($repository);
 
         $this->expectException(CategoryAlreadyExistByIdException::class);
         $this->expectExceptionMessage(sprintf(CategoryAlreadyExistByIdException::MESSAGE_TEMPLATE, $categoryId));

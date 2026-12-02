@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace App\Tests\Product\Application\Commands;
 
 use App\Tests\Shared\TestInfrastructure\CatalogTest;
+use Catalog\Category\Domain\Category;
 use Catalog\Category\Domain\Exceptions\CategoryNotFoundException;
+use Catalog\Category\Domain\Repository\CategoryRepository;
+use Catalog\Category\Domain\ValueObjects\CategoryActive;
 use Catalog\Category\Domain\ValueObjects\CategoryId;
+use Catalog\Category\Domain\ValueObjects\CategoryName;
 use Catalog\Category\Domain\ValueObjects\CategoryReference;
-use Catalog\Category\Infrastructure\Persistence\Memory\CategoryInMemoryRepository;
 use Catalog\Product\Application\Commands\SaveProduct\SaveProductApplicationService;
 use Catalog\Product\Application\Commands\SaveProduct\SaveProductCommand;
 use Catalog\Product\Application\Commands\SaveProduct\SaveProductCommandHandler;
@@ -41,7 +44,7 @@ final class SaveProductBehaviourTest extends CatalogTest
         $productRepository = $this->createMock(ProductRepository::class);
         $command = new SaveProductCommand($productId, $productSku, $name, 'boots', $price);
         $commandHandler = new SaveProductCommandHandler(
-            new SaveProductApplicationService($productRepository, new CategoryInMemoryRepository())
+            new SaveProductApplicationService($productRepository, $this->createCategoryRepository())
         );
 
         $productRepository->expects(self::once())->method('getById');
@@ -55,7 +58,7 @@ final class SaveProductBehaviourTest extends CatalogTest
     {
         $product = $this->createProduct();
         $productRepository = $this->createMock(ProductRepository::class);
-        $service = new SaveProductApplicationService($productRepository, new CategoryInMemoryRepository());
+        $service = new SaveProductApplicationService($productRepository, $this->createCategoryRepository());
 
         $productRepository->expects(self::once())
             ->method('getById')
@@ -85,7 +88,7 @@ final class SaveProductBehaviourTest extends CatalogTest
             $product->productPrice(),
         );
         $productRepository = $this->createMock(ProductRepository::class);
-        $service = new SaveProductApplicationService($productRepository, new CategoryInMemoryRepository());
+        $service = new SaveProductApplicationService($productRepository, $this->createCategoryRepository());
 
         $productRepository->method('getById')->willReturn($existingProduct);
         $productRepository->expects(self::never())->method('getBySku');
@@ -105,7 +108,7 @@ final class SaveProductBehaviourTest extends CatalogTest
     {
         $product = $this->createProduct();
         $productRepository = $this->createMock(ProductRepository::class);
-        $service = new SaveProductApplicationService($productRepository, new CategoryInMemoryRepository());
+        $service = new SaveProductApplicationService($productRepository, $this->createCategoryRepository());
 
         $productRepository->method('getById')->willReturn(null);
         $productRepository->method('getBySku')->willReturn($product);
@@ -127,7 +130,7 @@ final class SaveProductBehaviourTest extends CatalogTest
         $productRepository->method('getById')->willReturn(null);
         $productRepository->method('getBySku')->willReturn(null);
         $productRepository->expects(self::never())->method('save');
-        $service = new SaveProductApplicationService($productRepository, new CategoryInMemoryRepository());
+        $service = new SaveProductApplicationService($productRepository, $this->createCategoryRepository());
 
         $this->expectException(CategoryNotFoundException::class);
         $this->expectExceptionMessage(sprintf(CategoryNotFoundException::MESSAGE_TEMPLATE, 'unknown-category'));
@@ -149,5 +152,22 @@ final class SaveProductBehaviourTest extends CatalogTest
             new CategoryId(self::CATEGORY_ID),
             new ProductPrice($this->faker->numberBetween(1, 99)),
         );
+    }
+
+    private function createCategoryRepository(): CategoryRepository
+    {
+        $categoryRepository = $this->createMock(CategoryRepository::class);
+        $categoryRepository->method('getByReference')->willReturnCallback(
+            fn (CategoryReference $reference): ?Category => $reference->value() === 'boots'
+                ? Category::create(
+                    new CategoryId(self::CATEGORY_ID),
+                    new CategoryName('boots'),
+                    new CategoryReference('boots'),
+                    new CategoryActive(true),
+                )
+                : null
+        );
+
+        return $categoryRepository;
     }
 }
