@@ -56,6 +56,19 @@ test suite.
 For future schema changes, run `make migration`, implement the generated
 migration, and apply it with `make migrate`.
 
+Categories are stored as a separate aggregate. Their unique `reference` keeps
+the existing product API's `category` string stable, while products and
+category discounts reference the category UUID in the database. Existing
+category references are migrated as active categories. Category application
+use cases are available internally; HTTP endpoints for category management
+are not part of the current API.
+
+The category schema change is split into sequential migrations: create and seed
+categories, add nullable ID columns, backfill and verify the existing references,
+add foreign-key constraints, then remove the legacy columns. The original
+reference columns remain available until the backfill has been verified and the
+constraints succeed.
+
 Create a product with `PUT /api/products/{productId}` and JSON body
 `{"sku":"new-sku","name":"Product","category":"boots","price":12345}`.
 Price is a positive integer in the smallest currency unit. Success returns `201` and a
