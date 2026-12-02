@@ -4,18 +4,23 @@ declare(strict_types=1);
 
 namespace Catalog\Product\Application\Queries\GetProductById;
 
-use Catalog\Product\Domain\Product;
 use Catalog\Product\Domain\Repository\ProductRepository;
 use Catalog\Product\Domain\ValueObjects\ProductId;
+use Catalog\Product\Application\Responses\ProductResponseMapper;
 
 final readonly class GetProductByIdApplicationService
 {
-    public function __construct(private ProductRepository $repository)
-    {
+    public function __construct(
+        private ProductRepository $repository,
+        private ProductResponseMapper $productResponseMapper,
+    ) {
     }
 
-    public function getById(ProductId $productId): ?Product
+    /** @return array{productId: string, sku: string, name: string, category: string, price: int}|null */
+    public function getById(ProductId $productId): ?array
     {
-        return $this->repository->getById($productId);
+        $product = $this->repository->getById($productId);
+
+        return $product === null ? null : $this->productResponseMapper->mapProduct($product);
     }
 }

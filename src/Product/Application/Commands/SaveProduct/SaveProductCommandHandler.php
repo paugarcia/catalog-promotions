@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Catalog\Product\Application\Commands\SaveProduct;
 
-use Catalog\Product\Domain\ValueObjects\ProductCategory;
+use Catalog\Category\Domain\ValueObjects\CategoryReference;
 use Catalog\Product\Domain\ValueObjects\ProductId;
 use Catalog\Product\Domain\ValueObjects\ProductName;
 use Catalog\Product\Domain\ValueObjects\ProductPrice;
@@ -25,14 +25,14 @@ final readonly class SaveProductCommandHandler implements CommandHandler
         $productId = new ProductId($command->productId());
         $productSku = new ProductSku($command->sku());
         $productName = new ProductName($command->name());
-        $productCategory = new ProductCategory($command->category());
+        $categoryReference = new CategoryReference($command->category());
         $productPrice = new ProductPrice($command->price());
 
         $this->saveProductApplicationService->save(
             $productId,
             $productSku,
             $productName,
-            $productCategory,
+            $categoryReference,
             $productPrice
         );
     }

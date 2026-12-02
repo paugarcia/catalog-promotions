@@ -6,15 +6,15 @@ namespace Catalog\Product\Domain;
 
 use Catalog\Product\Domain\Exceptions\InvalidProductDiscountException;
 use Catalog\Product\Domain\ValueObjects\DiscountPercentage;
-use Catalog\Product\Domain\ValueObjects\ProductCategory;
 use Catalog\Product\Domain\ValueObjects\ProductSku;
+use Catalog\Category\Domain\ValueObjects\CategoryId;
 
 final class ProductDiscount
 {
     public function __construct(
         private readonly DiscountPercentage $discountPercentage,
         private readonly ?ProductSku $productSku,
-        private readonly ?ProductCategory $productCategory
+        private readonly ?CategoryId $categoryId
     ) {
         $this->validateParams();
     }
@@ -22,9 +22,9 @@ final class ProductDiscount
     public static function create(
         DiscountPercentage $discountPercentage,
         ?ProductSku $productSku,
-        ?ProductCategory $productCategory
+        ?CategoryId $categoryId
     ): self {
-        return new self($discountPercentage, $productSku, $productCategory);
+        return new self($discountPercentage, $productSku, $categoryId);
     }
 
     public function productSku(): ?ProductSku
@@ -37,26 +37,26 @@ final class ProductDiscount
         return $this->discountPercentage;
     }
 
-    public function productCategory(): ?ProductCategory
+    public function categoryId(): ?CategoryId
     {
-        return $this->productCategory;
+        return $this->categoryId;
     }
 
     /**
-     * @return array{percentage: int, sku: string|null, category: string|null}
+     * @return array{percentage: int, sku: string|null, categoryId: string|null}
      */
     public function toArray(): array
     {
         return [
             'percentage' => $this->discountPercentage()->value(),
             'sku' => $this->productSku?->value(),
-            'category' => $this->productCategory?->value(),
+            'categoryId' => $this->categoryId?->value(),
         ];
     }
 
     private function validateParams(): void
     {
-        if ($this->productSku === null && $this->productCategory === null) {
+        if ($this->productSku === null && $this->categoryId === null) {
             throw new InvalidProductDiscountException(
                 sprintf("ProductDiscount not created - Invalid sku and category")
             );

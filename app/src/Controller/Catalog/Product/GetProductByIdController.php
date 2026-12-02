@@ -24,7 +24,7 @@ final class GetProductByIdController
             return new JsonResponse(['message' => 'Product not found.'], Response::HTTP_NOT_FOUND);
         }
 
-        return new JsonResponse($product->toArray(), Response::HTTP_OK);
+        return new JsonResponse($product, Response::HTTP_OK);
     }
 
 }

@@ -9,6 +9,8 @@ use App\Tests\Shared\TestInfrastructure\CatalogTest;
 
 use Catalog\Product\Infrastructure\Persistence\Memory\ProductDiscountInMemoryRepository;
 use Catalog\Product\Infrastructure\Persistence\Memory\ProductInMemoryRepository;
+use Catalog\Category\Infrastructure\Persistence\Memory\CategoryInMemoryRepository;
+use Catalog\Product\Application\Responses\ProductResponseMapper;
 
 use Catalog\Product\Application\Queries\GetProductsWithDiscounts\GetProductsWithDiscountsApplicationService;
 use Catalog\Product\Application\Queries\GetProductsWithDiscounts\GetProductsWithDiscountsQuery;
@@ -31,10 +33,13 @@ class GetProductsWithDiscountsBehaviourTest extends CatalogTest
     public function testGetAllProductsWithDiscounts(): void
     {
         $query = new GetProductsWithDiscountsQuery(null);
+        $categoryRepository = new CategoryInMemoryRepository();
         $queryHandler = new GetProductsWithDiscountsQueryHandler(
             new GetProductsWithDiscountsApplicationService(
                 $this->productRepository,
-                $this->productDiscountRepository
+                $this->productDiscountRepository,
+                $categoryRepository,
+                new ProductResponseMapper($categoryRepository),
             ),
             new MatchProductsDiscountsService(),
         );

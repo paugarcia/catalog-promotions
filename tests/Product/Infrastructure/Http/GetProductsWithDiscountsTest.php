@@ -21,7 +21,8 @@ final class GetProductsWithDiscountsTest extends TestCase
             self::assertNotFalse($responseContent);
             $products = json_decode($responseContent, true, 512, JSON_THROW_ON_ERROR);
             self::assertIsArray($products);
-            self::assertNotEmpty($products);
+            self::assertCount(3, $products);
+            self::assertSame(['boots', 'boots', 'boots'], array_column($products, 'category'));
         } finally {
             $kernel->shutdown();
         }

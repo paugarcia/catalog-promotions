@@ -20,7 +20,7 @@ final readonly class MatchProductsDiscountsService
      *     productId: string,
      *     sku: string,
      *     name: string,
-     *     category: string,
+     *     categoryId: string,
      *     price: array{
      *         original: int,
      *         final: int,
@@ -37,7 +37,7 @@ final readonly class MatchProductsDiscountsService
                     'productId' => $product->productId()->value(),
                     'sku' => $product->productSku()->value(),
                     'name' => $product->productName()->value(),
-                    'category' => $product->productCategory()->value(),
+                    'categoryId' => $product->categoryId()->value(),
                     'price' => $this->matchProductBestDiscount($product, $discounts)->toArray(),
                 ];
             },
@@ -82,8 +82,8 @@ final readonly class MatchProductsDiscountsService
     {
         $skuMatches = $discount->productSku() !== null
             && $discount->productSku()->value() === $product->productSku()->value();
-        $categoryMatches = $discount->productCategory() !== null
-            && $discount->productCategory()->value() === $product->productCategory()->value();
+        $categoryMatches = $discount->categoryId() !== null
+            && $discount->categoryId()->value() === $product->categoryId()->value();
 
         return $skuMatches || $categoryMatches;
     }
