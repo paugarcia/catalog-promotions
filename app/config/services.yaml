@@ -19,5 +19,6 @@ services:
         tags: ['controller.service_arguments']
     Catalog\:
         resource: '../../src/'
+    Catalog\Category\Domain\Repository\CategoryRepository: '@Catalog\Category\Infrastructure\Persistence\Doctrine\CategoryDoctrineRepository'
     Catalog\Product\Domain\Repository\ProductRepository: '@Catalog\Product\Infrastructure\Persistence\Doctrine\ProductDoctrineRepository'
     Catalog\Product\Domain\Repository\ProductDiscountRepository: '@Catalog\Product\Infrastructure\Persistence\Doctrine\ProductDiscountDoctrineRepository'

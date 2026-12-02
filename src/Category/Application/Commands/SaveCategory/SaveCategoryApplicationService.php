@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Catalog\Category\Application\Commands\SaveCategory;
+
+use Catalog\Category\Domain\Category;
+use Catalog\Category\Domain\Exceptions\CategoryAlreadyExistByIdException;
+use Catalog\Category\Domain\Exceptions\CategoryAlreadyExistByReferenceException;
+use Catalog\Category\Domain\Repository\CategoryRepository;
+
+final readonly class SaveCategoryApplicationService
+{
+    public function __construct(private CategoryRepository $categoryRepository)
+    {
+    }
+
+    public function save(Category $category): void
+    {
+        if ($this->categoryRepository->getById($category->categoryId()) !== null) {
+            throw new CategoryAlreadyExistByIdException($category->categoryId());
+        }
+
+        if ($this->categoryRepository->getByReference($category->categoryReference()) !== null) {
+            throw new CategoryAlreadyExistByReferenceException($category->categoryReference());
+        }
+
+        $this->categoryRepository->save($category);
+    }
+}
