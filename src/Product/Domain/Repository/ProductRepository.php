@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Catalog\Product\Domain\Repository;
 
 use Catalog\Product\Domain\Product;
-use Catalog\Product\Domain\ValueObjects\ProductCategory;
 use Catalog\Product\Domain\ValueObjects\ProductId;
 use Catalog\Product\Domain\ValueObjects\ProductSku;
+use Catalog\Category\Domain\ValueObjects\CategoryId;
 
 interface ProductRepository
 {
@@ -17,5 +17,5 @@ interface ProductRepository
     public function getById(ProductId $productId): ?Product;
     public function getBySku(ProductSku $productSku): ?Product;
     /** @return array<string, Product> */
-    public function getByProductCategory(ProductCategory $category): array;
+    public function getByCategoryId(CategoryId $categoryId): array;
 }

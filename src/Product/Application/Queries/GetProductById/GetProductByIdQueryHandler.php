@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Catalog\Product\Application\Queries\GetProductById;
 
-use Catalog\Product\Domain\Product;
 use Catalog\Product\Domain\ValueObjects\ProductId;
 use Catalog\Shared\Application\QueryHandler;
 
@@ -14,7 +13,10 @@ final readonly class GetProductByIdQueryHandler implements QueryHandler
     {
     }
 
-    public function handle(GetProductByIdQuery $query): ?Product
+    /**
+     * @return array{productId: string, sku: string, name: string, category: string, price: int}|null
+     */
+    public function handle(GetProductByIdQuery $query): ?array
     {
         return $this->applicationService->getById(new ProductId($query->productId()));
     }

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" role="img" aria-labelledby="title description">
+  <title id="title">Catalog aggregate structure</title>
+  <desc id="description">Product and ProductDiscount reference the Category aggregate by UUID. The external API continues to use category references.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6f8fc"/>
+      <stop offset="1" stop-color="#edf1f8"/>
+    </linearGradient>
+    <linearGradient id="category" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#795cf2"/>
+      <stop offset="1" stop-color="#5a43d3"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="7" stdDeviation="10" flood-color="#17233c" flood-opacity=".12"/>
+    </filter>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#7658e9"/>
+    </marker>
+    <style>
+      text { font-family: Inter, "Segoe UI", Arial, sans-serif; }
+      .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 2px; }
+      .entity { font-size: 27px; font-weight: 750; }
+      .field { font-size: 16px; }
+      .muted { font-size: 14px; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="700" rx="28" fill="url(#background)"/>
+  <path d="M28 0H1172Q1200 0 1200 28V148H0V28Q0 0 28 0Z" fill="#172642"/>
+  <circle cx="1095" cy="5" r="130" fill="#fff" opacity=".045"/>
+  <text x="58" y="52" class="eyebrow" fill="#ad9fff">CATALOG</text>
+  <text x="58" y="103" font-size="36" font-weight="750" fill="#fff">Aggregate structure</text>
+  <text x="60" y="130" font-size="16" fill="#c7d1e4">One shared category identity, referenced where it is used</text>
+
+  <rect x="76" y="226" width="300" height="204" rx="22" fill="#fff" stroke="#e1e7f0" filter="url(#shadow)"/>
+  <rect x="76" y="226" width="300" height="10" rx="5" fill="#35a98a"/>
+  <text x="106" y="276" class="eyebrow" fill="#318b75">AGGREGATE</text>
+  <text x="106" y="319" class="entity" fill="#192640">Product</text>
+  <text x="106" y="358" class="field" fill="#596780">Product details</text>
+  <text x="106" y="393" class="field" font-weight="700" fill="#634bd0">categoryId → Category</text>
+
+  <rect x="450" y="204" width="300" height="248" rx="24" fill="url(#category)" filter="url(#shadow)"/>
+  <text x="482" y="253" class="eyebrow" fill="#e1dcff">AGGREGATE</text>
+  <text x="482" y="303" class="entity" font-size="31" fill="#fff">Category</text>
+  <path d="M482 324H718" stroke="#fff" opacity=".3"/>
+  <text x="482" y="360" class="field" fill="#fff">id · name · reference · active</text>
+  <rect x="482" y="386" width="236" height="38" rx="19" fill="#fff" opacity=".16"/>
+  <text x="502" y="411" font-size="14" font-weight="700" fill="#fff">Shared UUID identity</text>
+
+  <rect x="824" y="226" width="300" height="204" rx="22" fill="#fff" stroke="#e1e7f0" filter="url(#shadow)"/>
+  <rect x="824" y="226" width="300" height="10" rx="5" fill="#e4a13b"/>
+  <text x="854" y="276" class="eyebrow" fill="#b47a25">AGGREGATE</text>
+  <text x="854" y="319" class="entity" font-size="25" fill="#192640">ProductDiscount</text>
+  <text x="854" y="358" class="field" fill="#596780">SKU or category rule</text>
+  <text x="854" y="393" class="field" font-weight="700" fill="#634bd0">categoryId → Category</text>
+
+  <path d="M386 328H438" fill="none" stroke="#7658e9" stroke-width="3" marker-end="url(#arrow)"/>
+  <path d="M814 328H762" fill="none" stroke="#7658e9" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <rect x="76" y="500" width="1048" height="118" rx="20" fill="#fff" stroke="#e1e7f0" filter="url(#shadow)"/>
+  <rect x="100" y="522" width="105" height="28" rx="14" fill="#eaf1ff"/>
+  <text x="119" y="541" class="eyebrow" fill="#41649e">API</text>
+  <text x="100" y="582" font-size="20" font-weight="700" fill="#192640">category: "boots"</text>
+  <path d="M380 562H493" fill="none" stroke="#a2aec1" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="526" y="552" font-size="17" font-weight="700" fill="#34435e">Reference ↔ UUID</text>
+  <text x="526" y="580" class="muted" fill="#71809a">Translated at the application boundary</text>
+  <rect x="902" y="535" width="194" height="52" rx="15" fill="#effaf6"/>
+  <text x="921" y="567" font-size="15" font-weight="700" fill="#218064">API stays unchanged</text>
+
+  <text x="76" y="660" font-size="14" fill="#71809a">Relationships use Category IDs internally; clients continue to use business references.</text>
+</svg>

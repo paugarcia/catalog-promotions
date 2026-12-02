@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Catalog\Product\Domain;
 
-use Catalog\Product\Domain\ValueObjects\ProductCategory;
 use Catalog\Product\Domain\ValueObjects\ProductId;
 use Catalog\Product\Domain\ValueObjects\ProductName;
 use Catalog\Product\Domain\ValueObjects\ProductPrice;
 use Catalog\Product\Domain\ValueObjects\ProductSku;
+use Catalog\Category\Domain\ValueObjects\CategoryId;
 
 final class Product
 {
@@ -16,7 +16,7 @@ final class Product
         private readonly ProductId $productId,
         private readonly ProductSku $productSku,
         private readonly ProductName $productName,
-        private readonly ProductCategory $productCategory,
+        private readonly CategoryId $categoryId,
         private readonly ProductPrice $productPrice
     ) {
     }
@@ -25,10 +25,10 @@ final class Product
         ProductId $productId,
         ProductSku $productSku,
         ProductName $productName,
-        ProductCategory $productCategory,
+        CategoryId $categoryId,
         ProductPrice $productPrice
     ): self {
-        return new self($productId, $productSku, $productName, $productCategory, $productPrice);
+        return new self($productId, $productSku, $productName, $categoryId, $productPrice);
     }
 
     public function productId(): ProductId
@@ -46,9 +46,9 @@ final class Product
         return $this->productName;
     }
 
-    public function productCategory(): ProductCategory
+    public function categoryId(): CategoryId
     {
-        return $this->productCategory;
+        return $this->categoryId;
     }
 
     public function productPrice(): ProductPrice
@@ -66,7 +66,7 @@ final class Product
      *     productId: string,
      *     sku: string,
      *     name: string,
-     *     category: string,
+     *     categoryId: string,
      *     price: int
      * }
      */
@@ -76,7 +76,7 @@ final class Product
             'productId' => $this->productId->value(),
             'sku' => $this->productSku->value(),
             'name' => $this->productName->value(),
-            'category' => $this->productCategory->value(),
+            'categoryId' => $this->categoryId->value(),
             'price' => $this->productPrice->value()
         ];
     }

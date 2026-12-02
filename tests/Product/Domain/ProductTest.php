@@ -4,122 +4,88 @@ declare(strict_types=1);
 
 namespace App\Tests\Product\Domain;
 
-use Catalog\Product\Domain\Product;
-
-use Catalog\Product\Domain\Exceptions\InvalidProductSkuException;
+use App\Tests\Shared\TestInfrastructure\CatalogTest;
+use Catalog\Category\Domain\ValueObjects\CategoryId;
 use Catalog\Product\Domain\Exceptions\InvalidProductNameException;
-use Catalog\Product\Domain\Exceptions\InvalidProductCategoryException;
 use Catalog\Product\Domain\Exceptions\InvalidProductPriceException;
-use Catalog\Product\Domain\ValueObjects\ProductCategory;
+use Catalog\Product\Domain\Exceptions\InvalidProductSkuException;
+use Catalog\Product\Domain\Product;
 use Catalog\Product\Domain\ValueObjects\ProductId;
 use Catalog\Product\Domain\ValueObjects\ProductName;
 use Catalog\Product\Domain\ValueObjects\ProductPrice;
 use Catalog\Product\Domain\ValueObjects\ProductSku;
 use Catalog\Shared\Domain\Exceptions\InvalidUuidException;
 
-use App\Tests\Shared\TestInfrastructure\CatalogTest;
-
-class ProductTest extends CatalogTest
+final class ProductTest extends CatalogTest
 {
     public function testProductShouldBeCreated(): void
     {
         $productId = $this->faker->uuid();
         $productSku = $this->faker->numerify('sku-####');
         $name = $this->faker->company();
-        $category = $this->faker->company();
+        $categoryId = $this->faker->uuid();
         $price = $this->faker->numberBetween(1, 99);
 
         $product = new Product(
             new ProductId($productId),
             new ProductSku($productSku),
             new ProductName($name),
-            new ProductCategory($category),
+            new CategoryId($categoryId),
             new ProductPrice($price)
         );
 
-        $this->assertInstanceOf(Product::class, $product);
-
-        $this->assertEquals($productId, $product->productId()->value());
-        $this->assertEquals($productSku, $product->productSku()->value());
-        $this->assertEquals($name, $product->productName()->value());
-        $this->assertEquals($category, $product->productCategory()->value());
-        $this->assertEquals($price, $product->productPrice()->value());
+        self::assertInstanceOf(Product::class, $product);
+        self::assertSame($productId, $product->productId()->value());
+        self::assertSame($productSku, $product->productSku()->value());
+        self::assertSame($name, $product->productName()->value());
+        self::assertSame($categoryId, $product->categoryId()->value());
+        self::assertSame($price, $product->productPrice()->value());
     }
 
     public function testProductWithoutSkuShouldNotBeCreated(): void
     {
-        $productId = $this->faker->uuid();
-        $productSku = "";
-        $name = $this->faker->company();
-        $category = $this->faker->company();
-        $price = $this->faker->numberBetween(1, 99);
-
         $this->expectException(InvalidProductSkuException::class);
 
-        $product = new Product(
-            new ProductId($productId),
-            new ProductSku($productSku),
-            new ProductName($name),
-            new ProductCategory($category),
-            new ProductPrice($price)
-        );
+        self::assertInstanceOf(Product::class, new Product(
+            new ProductId($this->faker->uuid()),
+            new ProductSku(''),
+            new ProductName($this->faker->company()),
+            new CategoryId($this->faker->uuid()),
+            new ProductPrice(5)
+        ));
     }
 
     public function testProductWithoutNameShouldNotBeCreated(): void
     {
-        $productId = $this->faker->uuid();
-        $productSku = $this->faker->numerify('sku-####');
-        $name = "";
-        $category = $this->faker->company();
-        $price = $this->faker->numberBetween(1, 99);
-
         $this->expectException(InvalidProductNameException::class);
 
-        $product = new Product(
-            new ProductId($productId),
-            new ProductSku($productSku),
-            new ProductName($name),
-            new ProductCategory($category),
-            new ProductPrice($price)
-        );
+        self::assertInstanceOf(Product::class, new Product(
+            new ProductId($this->faker->uuid()),
+            new ProductSku($this->faker->numerify('sku-####')),
+            new ProductName(''),
+            new CategoryId($this->faker->uuid()),
+            new ProductPrice(5)
+        ));
     }
 
-    public function testProductWithoutCategoryShouldNotBeCreated(): void
+    public function testProductWithInvalidCategoryIdShouldNotBeCreated(): void
     {
-        $productId = $this->faker->uuid();
-        $productSku = $this->faker->numerify('sku-####');
-        $name = $this->faker->company();
-        $category = "";
-        $price = $this->faker->numberBetween(1, 99);
+        $this->expectException(InvalidUuidException::class);
 
-        $this->expectException(InvalidProductCategoryException::class);
-
-        $product = new Product(
-            new ProductId($productId),
-            new ProductSku($productSku),
-            new ProductName($name),
-            new ProductCategory($category),
-            new ProductPrice($price)
-        );
+        new CategoryId('');
     }
 
-    public function testProductWithPriceLessThan0ShouldNotBeCreated(): void
+    public function testProductWithPriceLessThanZeroShouldNotBeCreated(): void
     {
-        $productId = $this->faker->uuid();
-        $productSku = $this->faker->numerify('sku-####');
-        $name = $this->faker->company();
-        $category = $this->faker->company();
-        $price = $this->faker->numberBetween(-1, -100);
-
         $this->expectException(InvalidProductPriceException::class);
 
-        $product = new Product(
-            new ProductId($productId),
-            new ProductSku($productSku),
-            new ProductName($name),
-            new ProductCategory($category),
-            new ProductPrice($price)
-        );
+        self::assertInstanceOf(Product::class, new Product(
+            new ProductId($this->faker->uuid()),
+            new ProductSku($this->faker->numerify('sku-####')),
+            new ProductName($this->faker->company()),
+            new CategoryId($this->faker->uuid()),
+            new ProductPrice(-1)
+        ));
     }
 
     public function testProductWithInvalidIdShouldNotBeCreated(): void

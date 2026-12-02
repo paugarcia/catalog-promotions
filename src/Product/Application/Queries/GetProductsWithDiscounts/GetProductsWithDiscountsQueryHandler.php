@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Catalog\Product\Application\Queries\GetProductsWithDiscounts;
 
+use Catalog\Category\Domain\ValueObjects\CategoryReference;
 use Catalog\Product\Domain\Services\MatchProductsDiscountsService;
-use Catalog\Product\Domain\ValueObjects\ProductCategory;
 use Catalog\Shared\Application\QueryHandler;
 
 final readonly class GetProductsWithDiscountsQueryHandler implements QueryHandler
@@ -35,8 +35,12 @@ final readonly class GetProductsWithDiscountsQueryHandler implements QueryHandle
     {
         $response = [];
         if ($query->filterCategory() !== null) {
-            $productCategoryToFilter = new ProductCategory($query->filterCategory());
-            $products = $this->applicationService->getAllProductsByCategory($productCategoryToFilter);
+            $category = $this->applicationService->getCategoryByReference(
+                new CategoryReference($query->filterCategory())
+            );
+            $products = $category === null
+                ? []
+                : $this->applicationService->getAllProductsByCategory($category->categoryId());
         } else {
             $products = $this->applicationService->getAllProducts();
         }
@@ -44,7 +48,8 @@ final readonly class GetProductsWithDiscountsQueryHandler implements QueryHandle
         $productsDiscounts = $this->applicationService->getAllDiscounts();
 
         if (!empty($products)) {
-            $response = ($this->matchProductsDiscountsService)($products, $productsDiscounts);
+            $matchedProducts = ($this->matchProductsDiscountsService)($products, $productsDiscounts);
+            $response = $this->applicationService->mapProductsWithDiscounts($matchedProducts);
         }
 
         return $response;

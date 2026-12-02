@@ -8,6 +8,7 @@ An index of specification-driven initiatives. Each initiative has a stable ID, a
 |:---:|---|---|---|
 | 001 | [Initial audit improvements](001-audit-init-improvements/README.md) | ✅ Completed | Apply the PHP conventions in `AGENTS.md` and configure PHPStan level 9. |
 | 002 | [MySQL persistence](002-mysql-persistence/README.md) | ✅ Completed | Persist the catalog in local MySQL and manage schema changes with versioned migrations. |
+| 003 | [Category aggregate](003-category-aggregate/README.md) | ✅ Completed | Add categories with unique business references and link products and discounts while preserving existing API values. |
 
 ## Conventions
 

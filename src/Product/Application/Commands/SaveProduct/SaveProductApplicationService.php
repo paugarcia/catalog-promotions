@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Catalog\Product\Application\Commands\SaveProduct;
 
+use Catalog\Category\Domain\Exceptions\CategoryNotFoundException;
+use Catalog\Category\Domain\Repository\CategoryRepository;
+use Catalog\Category\Domain\ValueObjects\CategoryReference;
 use Catalog\Product\Domain\Exceptions\ProductAlreadyExistByIdException;
 use Catalog\Product\Domain\Exceptions\ProductAlreadyExistBySkuException;
 use Catalog\Product\Domain\Product;
 use Catalog\Product\Domain\Repository\ProductRepository;
-use Catalog\Product\Domain\ValueObjects\ProductCategory;
 use Catalog\Product\Domain\ValueObjects\ProductId;
 use Catalog\Product\Domain\ValueObjects\ProductName;
 use Catalog\Product\Domain\ValueObjects\ProductPrice;
@@ -16,22 +18,30 @@ use Catalog\Product\Domain\ValueObjects\ProductSku;
 
 final readonly class SaveProductApplicationService
 {
-    public function __construct(private ProductRepository $repository)
-    {
+    public function __construct(
+        private ProductRepository $repository,
+        private CategoryRepository $categoryRepository,
+    ) {
     }
 
     public function save(
         ProductId $productId,
         ProductSku $productSku,
         ProductName $productName,
-        ProductCategory $productCategory,
+        CategoryReference $categoryReference,
         ProductPrice $productPrice
     ): void {
-        $product = Product::create($productId, $productSku, $productName, $productCategory, $productPrice);
-
         $this->ensureIdIsAvailable($productId);
+
         $this->ensureSkuIsAvailable($productSku);
 
+        $category = $this->categoryRepository->getByReference($categoryReference);
+
+        if ($category === null) {
+            throw new CategoryNotFoundException($categoryReference);
+        }
+
+        $product = Product::create($productId, $productSku, $productName, $category->categoryId(), $productPrice);
         $this->repository->save($product);
     }
 
@@ -49,4 +59,3 @@ final readonly class SaveProductApplicationService
         }
     }
 }
-

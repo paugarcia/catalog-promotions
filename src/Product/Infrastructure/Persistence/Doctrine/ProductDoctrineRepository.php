@@ -8,11 +8,11 @@ use Catalog\Product\Domain\Exceptions\ProductAlreadyExistByIdException;
 use Catalog\Product\Domain\Exceptions\ProductAlreadyExistBySkuException;
 use Catalog\Product\Domain\Product;
 use Catalog\Product\Domain\Repository\ProductRepository;
-use Catalog\Product\Domain\ValueObjects\ProductCategory;
 use Catalog\Product\Domain\ValueObjects\ProductId;
 use Catalog\Product\Domain\ValueObjects\ProductName;
 use Catalog\Product\Domain\ValueObjects\ProductPrice;
 use Catalog\Product\Domain\ValueObjects\ProductSku;
+use Catalog\Category\Domain\ValueObjects\CategoryId;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 
@@ -27,7 +27,11 @@ final readonly class ProductDoctrineRepository implements ProductRepository
     {
         $products = [];
 
-        foreach ($this->connection->fetchAllAssociative('SELECT * FROM products ORDER BY sku') as $productData) {
+        foreach (
+            $this->connection->fetchAllAssociative(
+                'SELECT products.* FROM products ORDER BY sku'
+            ) as $productData
+        ) {
             $product = $this->hydrateProduct($productData);
             $products[$product->productSku()->value()] = $product;
         }
@@ -42,7 +46,7 @@ final readonly class ProductDoctrineRepository implements ProductRepository
                 'id' => $product->productId()->value(),
                 'sku' => $product->productSku()->value(),
                 'name' => $product->productName()->value(),
-                'category' => $product->productCategory()->value(),
+                'category_id' => $product->categoryId()->value(),
                 'price' => $product->productPrice()->value(),
             ]);
         } catch (UniqueConstraintViolationException $exception) {
@@ -79,14 +83,14 @@ final readonly class ProductDoctrineRepository implements ProductRepository
     }
 
     /** @return array<string, Product> */
-    public function getByProductCategory(ProductCategory $category): array
+    public function getByCategoryId(CategoryId $categoryId): array
     {
         $products = [];
 
         foreach (
             $this->connection->fetchAllAssociative(
-                'SELECT * FROM products WHERE category = ? ORDER BY sku',
-                [$category->value()]
+                'SELECT * FROM products WHERE category_id = ? ORDER BY sku',
+                [$categoryId->value()]
             ) as $productData
         ) {
             $product = $this->hydrateProduct($productData);
@@ -102,14 +106,14 @@ final readonly class ProductDoctrineRepository implements ProductRepository
         $productId = $productData['id'] ?? null;
         $productSku = $productData['sku'] ?? null;
         $productName = $productData['name'] ?? null;
-        $productCategory = $productData['category'] ?? null;
+        $categoryId = $productData['category_id'] ?? null;
         $price = $productData['price'] ?? null;
 
         if (
             !is_string($productId)
             || !is_string($productSku)
             || !is_string($productName)
-            || !is_string($productCategory)
+            || !is_string($categoryId)
             || (!is_int($price) && (!is_string($price) || !ctype_digit($price)))
         ) {
             throw new \UnexpectedValueException('The product row has an invalid shape.');
@@ -119,7 +123,7 @@ final readonly class ProductDoctrineRepository implements ProductRepository
             new ProductId($productId),
             new ProductSku($productSku),
             new ProductName($productName),
-            new ProductCategory($productCategory),
+            new CategoryId($categoryId),
             new ProductPrice((int) $price)
         );
     }
