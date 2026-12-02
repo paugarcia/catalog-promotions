@@ -7,8 +7,8 @@ Catalog currently stores category labels as strings on products and category dis
 ## Expected Behavior
 
 - `Category` contains a UUID `id`, non-empty `name`, unique non-empty `reference`, and boolean `active`.
-- `CategoryId` reuses the shared UUID value object. The remaining fields have dedicated value objects.
-- The Category repository supports saving and lookup by ID/reference, and provides an in-memory adapter for tests.
+- `CategoryId` reuses the shared UUID value object. The remaining fields have dedicated value objects; `CategoryActive` reuses the shared boolean value object.
+- The Category repository supports saving and lookup by ID/reference, with a Doctrine persistence adapter.
 - Application use cases support saving categories and querying categories, without adding HTTP controllers.
 - Duplicate IDs and references and invalid values surface as domain exceptions.
 
@@ -24,7 +24,6 @@ Catalog currently stores category labels as strings on products and category dis
 - Given an empty name/reference or invalid UUID, when the value object is created, then a domain exception is raised.
 - Given a category ID or reference already present, when another category is saved, then a domain duplicate exception is raised.
 - Given a category saved through the Doctrine adapter, when it is read by ID/reference, then all attributes, including active state, are preserved.
-- Given a category saved through the in-memory adapter, when it is read by ID/reference, then the same aggregate is returned.
 
 ## File Ownership
 

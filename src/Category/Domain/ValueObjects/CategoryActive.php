@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace Catalog\Category\Domain\ValueObjects;
 
-final readonly class CategoryActive
-{
-    public function __construct(private bool $active)
-    {
-    }
+use Catalog\Shared\Domain\ValueObjects\BooleanValueObject;
 
-    public function value(): bool
+final readonly class CategoryActive extends BooleanValueObject
+{
+    public function __construct(bool $active)
     {
-        return $this->active;
+        parent::__construct($active);
     }
 }
