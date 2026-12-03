@@ -17,5 +17,10 @@ readonly class DateTimeValueObject
     {
         return $this->value;
     }
+
+    public function toMicrosecondString(): string
+    {
+        return $this->value->format('Y-m-d H:i:s.u');
+    }
 }
 

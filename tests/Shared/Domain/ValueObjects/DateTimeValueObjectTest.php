@@ -18,5 +18,13 @@ final class DateTimeValueObjectTest extends TestCase
         self::assertSame('2026-12-03T11:00:00+00:00', $value->value()->format(DATE_ATOM));
         self::assertSame('UTC', $value->value()->getTimezone()->getName());
     }
+
+    public function testFormatsUtcWithMicrosecondPrecision(): void
+    {
+        $dateTime = new \DateTimeImmutable('2026-12-03 12:00:00.123456', new \DateTimeZone('Europe/Madrid'));
+        $value = new DateTimeValueObject($dateTime);
+
+        self::assertSame('2026-12-03 11:00:00.123456', $value->toMicrosecondString());
+    }
 }
 
