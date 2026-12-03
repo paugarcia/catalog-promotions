@@ -31,12 +31,16 @@ final readonly class CategoryDoctrineRepository implements CategoryRepository
 
     public function save(Category $category): void
     {
+        $timestamp = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format('Y-m-d H:i:s.u');
+
         try {
             $this->connection->insert('categories', [
                 'id' => $category->categoryId()->value(),
                 'name' => $category->categoryName()->value(),
                 'reference' => $category->categoryReference()->value(),
                 'active' => (int) $category->categoryActive()->value(),
+                'created_at' => $timestamp,
+                'updated_at' => $timestamp,
             ]);
         } catch (UniqueConstraintViolationException $exception) {
             if ($this->getById($category->categoryId()) !== null) {
