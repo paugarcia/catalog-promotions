@@ -52,5 +52,34 @@ final class UpdateCategoryTest extends TestCase
             '10000000-0000-4000-8000-000000000001', 'Updated', null, null,
         ));
     }
+
+    public function testRejectsCategoryDeletedDuringUpdate(): void
+    {
+        $category = Category::create(
+            new CategoryId('10000000-0000-4000-8000-000000000001'),
+            new CategoryName('Original'),
+            new CategoryReference('original'),
+            new CategoryActive(true),
+        );
+        $repository = $this->createMock(CategoryRepository::class);
+        $repository->method('getById')->willReturn($category);
+        $repository->expects(self::once())->method('update')->willReturn(false);
+
+        $this->expectException(CategoryNotFoundByIdException::class);
+        (new UpdateCategoryCommandHandler(new UpdateCategoryApplicationService($repository)))->handle(
+            new UpdateCategoryCommand($category->categoryId()->value(), 'Updated', null, null),
+        );
+    }
+
+    public function testRejectsUpdateWithoutFields(): void
+    {
+        $repository = $this->createMock(CategoryRepository::class);
+        $repository->expects(self::never())->method('getById');
+
+        $this->expectException(\InvalidArgumentException::class);
+        (new UpdateCategoryCommandHandler(new UpdateCategoryApplicationService($repository)))->handle(
+            new UpdateCategoryCommand('10000000-0000-4000-8000-000000000001', null, null, null),
+        );
+    }
 }
 
