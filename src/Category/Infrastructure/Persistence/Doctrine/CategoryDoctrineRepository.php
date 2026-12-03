@@ -9,6 +9,7 @@ use Catalog\Category\Domain\Exceptions\CategoryAlreadyExistByIdException;
 use Catalog\Category\Domain\Exceptions\CategoryAlreadyExistByReferenceException;
 use Catalog\Category\Domain\Repository\CategoryRepository;
 use Catalog\Category\Domain\ValueObjects\CategoryActive;
+use Catalog\Category\Domain\ValueObjects\CategoryCreatedAt;
 use Catalog\Category\Domain\ValueObjects\CategoryId;
 use Catalog\Category\Domain\ValueObjects\CategoryName;
 use Catalog\Category\Domain\ValueObjects\CategoryReference;
@@ -25,13 +26,13 @@ final readonly class CategoryDoctrineRepository implements CategoryRepository
     {
         return array_map(
             fn (array $categoryData): Category => $this->hydrateCategory($categoryData),
-            $this->connection->fetchAllAssociative('SELECT * FROM categories ORDER BY reference')
+            $this->connection->fetchAllAssociative('SELECT * FROM categories WHERE deleted_at IS NULL ORDER BY reference')
         );
     }
 
     public function save(Category $category): void
     {
-        $timestamp = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format('Y-m-d H:i:s.u');
+        $categoryCreatedAt = $category->createdAt()->toMicrosecondString();
 
         try {
             $this->connection->insert('categories', [
@@ -39,11 +40,11 @@ final readonly class CategoryDoctrineRepository implements CategoryRepository
                 'name' => $category->categoryName()->value(),
                 'reference' => $category->categoryReference()->value(),
                 'active' => (int) $category->categoryActive()->value(),
-                'created_at' => $timestamp,
-                'updated_at' => $timestamp,
+                'created_at' => $categoryCreatedAt,
+                'updated_at' => $categoryCreatedAt,
             ]);
         } catch (UniqueConstraintViolationException $exception) {
-            if ($this->getById($category->categoryId()) !== null) {
+            if ($this->connection->fetchOne('SELECT 1 FROM categories WHERE id = ?', [$category->categoryId()->value()]) !== false) {
                 throw new CategoryAlreadyExistByIdException($category->categoryId());
             }
 
@@ -58,17 +59,45 @@ final readonly class CategoryDoctrineRepository implements CategoryRepository
     public function getById(CategoryId $categoryId): ?Category
     {
         $categoryData = $this->connection->fetchAssociative(
-            'SELECT * FROM categories WHERE id = ?',
+            'SELECT * FROM categories WHERE id = ? AND deleted_at IS NULL',
             [$categoryId->value()]
         );
 
         return $categoryData === false ? null : $this->hydrateCategory($categoryData);
     }
 
+    public function update(Category $category): bool
+    {
+        try {
+            $this->connection->executeStatement(
+                'UPDATE categories SET name = ?, reference = ?, active = ?, updated_at = UTC_TIMESTAMP(6)
+                 WHERE id = ? AND deleted_at IS NULL
+                 AND (BINARY name <> BINARY ? OR BINARY reference <> BINARY ? OR active <> ?)',
+                [
+                    $category->categoryName()->value(),
+                    $category->categoryReference()->value(),
+                    (int) $category->isActive(),
+                    $category->categoryId()->value(),
+                    $category->categoryName()->value(),
+                    $category->categoryReference()->value(),
+                    (int) $category->isActive(),
+                ],
+            );
+        } catch (UniqueConstraintViolationException $exception) {
+            if ($this->getByReference($category->categoryReference()) !== null) {
+                throw new CategoryAlreadyExistByReferenceException($category->categoryReference());
+            }
+
+            throw $exception;
+        }
+
+        return $this->getById($category->categoryId()) !== null;
+    }
+
     public function getByReference(CategoryReference $categoryReference): ?Category
     {
         $categoryData = $this->connection->fetchAssociative(
-            'SELECT * FROM categories WHERE reference = ?',
+            'SELECT * FROM categories WHERE reference = ? AND deleted_at IS NULL',
             [$categoryReference->value()]
         );
 
@@ -82,12 +111,14 @@ final readonly class CategoryDoctrineRepository implements CategoryRepository
         $categoryName = $categoryData['name'] ?? null;
         $categoryReference = $categoryData['reference'] ?? null;
         $categoryActive = $categoryData['active'] ?? null;
+        $createdAt = $categoryData['created_at'] ?? null;
 
         if (
             !is_string($categoryId)
             || !is_string($categoryName)
             || !is_string($categoryReference)
             || (!is_int($categoryActive) && !is_string($categoryActive))
+            || !is_string($createdAt)
         ) {
             throw new \UnexpectedValueException('The category row has an invalid shape.');
         }
@@ -97,6 +128,7 @@ final readonly class CategoryDoctrineRepository implements CategoryRepository
             new CategoryName($categoryName),
             new CategoryReference($categoryReference),
             new CategoryActive((bool) $categoryActive),
+            new CategoryCreatedAt(new \DateTimeImmutable($createdAt, new \DateTimeZone('UTC'))),
         );
     }
 }

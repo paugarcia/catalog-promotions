@@ -40,7 +40,9 @@ final class SaveCategoryBehaviourTest extends TestCase
         $repository->expects(self::exactly(2))
             ->method('getByReference')
             ->willReturnOnConsecutiveCalls(null, $category);
-        $repository->expects(self::once())->method('save')->with(self::equalTo($category));
+        $repository->expects(self::once())->method('save')->with(self::callback(
+            static fn (Category $savedCategory): bool => $savedCategory->toArray() === $category->toArray()
+        ));
         $repository->expects(self::once())->method('getAll')->willReturn([$category]);
         $commandHandler = new SaveCategoryCommandHandler(new SaveCategoryApplicationService($repository));
         $categoryId = '30000000-0000-4000-8000-000000000001';

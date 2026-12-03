@@ -15,6 +15,8 @@ interface CategoryRepository
 
     public function save(Category $category): void;
 
+    public function update(Category $category): bool;
+
     public function getById(CategoryId $categoryId): ?Category;
 
     public function getByReference(CategoryReference $categoryReference): ?Category;
