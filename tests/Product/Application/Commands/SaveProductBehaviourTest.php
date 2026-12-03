@@ -7,6 +7,7 @@ namespace App\Tests\Product\Application\Commands;
 use App\Tests\Shared\TestInfrastructure\CatalogTest;
 use Catalog\Category\Domain\Category;
 use Catalog\Category\Domain\Exceptions\CategoryNotFoundException;
+use Catalog\Category\Domain\Exceptions\InactiveCategoryException;
 use Catalog\Category\Domain\Repository\CategoryRepository;
 use Catalog\Category\Domain\ValueObjects\CategoryActive;
 use Catalog\Category\Domain\ValueObjects\CategoryId;
@@ -139,6 +140,28 @@ final class SaveProductBehaviourTest extends CatalogTest
             new ProductSku($this->faker->numerify('sku-####')),
             new ProductName($this->faker->company()),
             new CategoryReference('unknown-category'),
+            new ProductPrice(5),
+        );
+    }
+
+    public function testProductWithInactiveCategoryShouldNotBeSaved(): void
+    {
+        $categoryRepository = $this->createMock(CategoryRepository::class);
+        $categoryRepository->method('getByReference')->willReturn(Category::create(
+            new CategoryId(self::CATEGORY_ID),
+            new CategoryName('boots'),
+            new CategoryReference('boots'),
+            new CategoryActive(false),
+        ));
+        $productRepository = $this->createMock(ProductRepository::class);
+        $productRepository->expects(self::never())->method('save');
+
+        $this->expectException(InactiveCategoryException::class);
+        (new SaveProductApplicationService($productRepository, $categoryRepository))->save(
+            new ProductId($this->faker->uuid()),
+            new ProductSku('inactive-category-sku'),
+            new ProductName('Product'),
+            new CategoryReference('boots'),
             new ProductPrice(5),
         );
     }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Product\Application\Commands;
 
 use Catalog\Category\Domain\Exceptions\CategoryNotFoundException;
+use Catalog\Category\Domain\Exceptions\InactiveCategoryException;
 use Catalog\Category\Domain\Category;
 use Catalog\Category\Domain\Repository\CategoryRepository;
 use Catalog\Category\Domain\ValueObjects\CategoryActive;
@@ -42,6 +43,23 @@ final class SaveProductDiscountBehaviourTest extends TestCase
         $this->expectException(CategoryNotFoundException::class);
         $this->expectExceptionMessage(sprintf(CategoryNotFoundException::MESSAGE_TEMPLATE, 'unknown-category'));
         $service->save(new DiscountPercentage(20), null, new CategoryReference('unknown-category'));
+    }
+
+    public function testRejectsInactiveCategory(): void
+    {
+        $categoryRepository = $this->createMock(CategoryRepository::class);
+        $categoryRepository->method('getByReference')->willReturn(Category::create(
+            new CategoryId('20000000-0000-4000-8000-000000000001'),
+            new CategoryName('boots'),
+            new CategoryReference('boots'),
+            new CategoryActive(false),
+        ));
+        $repository = $this->createMock(ProductDiscountRepository::class);
+        $repository->expects(self::never())->method('save');
+
+        $this->expectException(InactiveCategoryException::class);
+        (new SaveProductDiscountApplicationService($repository, $categoryRepository))
+            ->save(new DiscountPercentage(20), null, new CategoryReference('boots'));
     }
 
     private function createCategoryRepository(): CategoryRepository

@@ -48,6 +48,11 @@ final class Category
         return $this->categoryActive;
     }
 
+    public function isActive(): bool
+    {
+        return $this->categoryActive->value();
+    }
+
     /**
      * @return array{id: string, name: string, reference: string, active: bool}
      */

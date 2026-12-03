@@ -33,6 +33,20 @@ final class CategoryTest extends TestCase
         ], $category->toArray());
     }
 
+    public function testReportsWhetherCategoryIsActive(): void
+    {
+        foreach ([true, false] as $active) {
+            $category = Category::create(
+                new CategoryId('10000000-0000-4000-8000-000000000001'),
+                new CategoryName('Footwear'),
+                new CategoryReference('footwear'),
+                new CategoryActive($active),
+            );
+
+            self::assertSame($active, $category->isActive());
+        }
+    }
+
     public function testRejectsInvalidCategoryId(): void
     {
         $this->expectException(InvalidUuidException::class);
