@@ -147,7 +147,7 @@ final class CreateProductTest extends TestCase
                 $testContainer->set(
                     SaveProductCommandHandler::class,
                     new SaveProductCommandHandler(
-                        new SaveProductApplicationService($repository, $this->createCategoryRepository())
+                        new SaveProductApplicationService($repository, $this->createCategoryRepository(), new \App\Tests\Shared\TestInfrastructure\ImmediateTransactionManager())
                     )
                 );
             }
@@ -169,7 +169,7 @@ final class CreateProductTest extends TestCase
     private function createCategoryRepository(): CategoryRepository
     {
         $categoryRepository = $this->createMock(CategoryRepository::class);
-        $categoryRepository->method('getByReference')->willReturnCallback(
+        $categoryRepository->method('getByReferenceForUpdate')->willReturnCallback(
             static fn (CategoryReference $reference): ?Category => $reference->value() === 'boots'
                 ? Category::create(
                     new CategoryId('20000000-0000-4000-8000-000000000001'),

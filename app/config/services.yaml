@@ -20,5 +20,6 @@ services:
     Catalog\:
         resource: '../../src/'
     Catalog\Category\Domain\Repository\CategoryRepository: '@Catalog\Category\Infrastructure\Persistence\Doctrine\CategoryDoctrineRepository'
+    Catalog\Shared\Application\TransactionManager: '@Catalog\Shared\Infrastructure\Persistence\Doctrine\DoctrineTransactionManager'
     Catalog\Product\Domain\Repository\ProductRepository: '@Catalog\Product\Infrastructure\Persistence\Doctrine\ProductDoctrineRepository'
     Catalog\Product\Domain\Repository\ProductDiscountRepository: '@Catalog\Product\Infrastructure\Persistence\Doctrine\ProductDiscountDoctrineRepository'

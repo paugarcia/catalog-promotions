@@ -19,5 +19,11 @@ interface CategoryRepository
 
     public function getById(CategoryId $categoryId): ?Category;
 
+    public function getByIdForUpdate(CategoryId $categoryId): ?Category;
+
+    public function getByReferenceForUpdate(CategoryReference $categoryReference): ?Category;
+
+    public function delete(CategoryId $categoryId): void;
+
     public function getByReference(CategoryReference $categoryReference): ?Category;
 }

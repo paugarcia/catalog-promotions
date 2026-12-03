@@ -30,7 +30,7 @@ final class SaveProductDiscountBehaviourTest extends TestCase
                     === '20000000-0000-4000-8000-000000000001'
             ));
 
-        $service = new SaveProductDiscountApplicationService($repository, $this->createCategoryRepository());
+        $service = new SaveProductDiscountApplicationService($repository, $this->createCategoryRepository(), new \App\Tests\Shared\TestInfrastructure\ImmediateTransactionManager());
         $service->save(new DiscountPercentage(20), null, new CategoryReference('boots'));
     }
 
@@ -38,7 +38,7 @@ final class SaveProductDiscountBehaviourTest extends TestCase
     {
         $repository = $this->createMock(ProductDiscountRepository::class);
         $repository->expects(self::never())->method('save');
-        $service = new SaveProductDiscountApplicationService($repository, $this->createCategoryRepository());
+        $service = new SaveProductDiscountApplicationService($repository, $this->createCategoryRepository(), new \App\Tests\Shared\TestInfrastructure\ImmediateTransactionManager());
 
         $this->expectException(CategoryNotFoundException::class);
         $this->expectExceptionMessage(sprintf(CategoryNotFoundException::MESSAGE_TEMPLATE, 'unknown-category'));
@@ -48,7 +48,7 @@ final class SaveProductDiscountBehaviourTest extends TestCase
     public function testRejectsInactiveCategory(): void
     {
         $categoryRepository = $this->createMock(CategoryRepository::class);
-        $categoryRepository->method('getByReference')->willReturn(Category::create(
+        $categoryRepository->method('getByReferenceForUpdate')->willReturn(Category::create(
             new CategoryId('20000000-0000-4000-8000-000000000001'),
             new CategoryName('boots'),
             new CategoryReference('boots'),
@@ -58,14 +58,14 @@ final class SaveProductDiscountBehaviourTest extends TestCase
         $repository->expects(self::never())->method('save');
 
         $this->expectException(InactiveCategoryException::class);
-        (new SaveProductDiscountApplicationService($repository, $categoryRepository))
+        (new SaveProductDiscountApplicationService($repository, $categoryRepository, new \App\Tests\Shared\TestInfrastructure\ImmediateTransactionManager()))
             ->save(new DiscountPercentage(20), null, new CategoryReference('boots'));
     }
 
     private function createCategoryRepository(): CategoryRepository
     {
         $categoryRepository = $this->createMock(CategoryRepository::class);
-        $categoryRepository->method('getByReference')->willReturnCallback(
+        $categoryRepository->method('getByReferenceForUpdate')->willReturnCallback(
             static fn (CategoryReference $reference): ?Category => $reference->value() === 'boots'
                 ? Category::create(
                     new CategoryId('20000000-0000-4000-8000-000000000001'),

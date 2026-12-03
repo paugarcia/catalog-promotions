@@ -104,6 +104,34 @@ final readonly class CategoryDoctrineRepository implements CategoryRepository
         return $categoryData === false ? null : $this->hydrateCategory($categoryData);
     }
 
+    public function getByIdForUpdate(CategoryId $categoryId): ?Category
+    {
+        $categoryData = $this->connection->fetchAssociative(
+            'SELECT * FROM categories WHERE id = ? AND deleted_at IS NULL FOR UPDATE',
+            [$categoryId->value()],
+        );
+
+        return $categoryData === false ? null : $this->hydrateCategory($categoryData);
+    }
+
+    public function getByReferenceForUpdate(CategoryReference $categoryReference): ?Category
+    {
+        $categoryData = $this->connection->fetchAssociative(
+            'SELECT * FROM categories WHERE reference = ? AND deleted_at IS NULL FOR UPDATE',
+            [$categoryReference->value()],
+        );
+
+        return $categoryData === false ? null : $this->hydrateCategory($categoryData);
+    }
+
+    public function delete(CategoryId $categoryId): void
+    {
+        $this->connection->executeStatement(
+            'UPDATE categories SET deleted_at = UTC_TIMESTAMP(6), updated_at = UTC_TIMESTAMP(6) WHERE id = ? AND deleted_at IS NULL',
+            [$categoryId->value()],
+        );
+    }
+
     /** @param array<string, mixed> $categoryData */
     private function hydrateCategory(array $categoryData): Category
     {
