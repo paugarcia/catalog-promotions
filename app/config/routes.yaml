@@ -20,3 +20,23 @@ product_create:
     path: /api/products/{productId}
     controller: App\Controller\Catalog\Product\CreateProductController
     methods: [PUT]
+
+category_list:
+    path: /api/categories
+    controller: App\Controller\Catalog\Category\GetCategoriesController
+    methods: [GET]
+
+category_by_id:
+    path: /api/categories/{categoryId}
+    controller: App\Controller\Catalog\Category\GetCategoryByIdController
+    methods: [GET]
+
+category_delete:
+    path: /api/categories/{categoryId}
+    controller: App\Controller\Catalog\Category\DeleteCategoryController
+    methods: [DELETE]
+
+category_update:
+    path: /api/categories/{categoryId}
+    controller: App\Controller\Catalog\Category\UpdateCategoryController
+    methods: [PATCH]
