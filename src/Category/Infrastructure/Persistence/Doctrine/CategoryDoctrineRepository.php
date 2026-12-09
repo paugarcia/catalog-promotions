@@ -97,7 +97,7 @@ final readonly class CategoryDoctrineRepository implements CategoryRepository
     public function getByReference(CategoryReference $categoryReference): ?Category
     {
         $categoryData = $this->connection->fetchAssociative(
-            'SELECT * FROM categories WHERE reference = ? AND deleted_at IS NULL',
+            'SELECT * FROM categories WHERE active_reference = ?',
             [$categoryReference->value()]
         );
 
@@ -117,7 +117,7 @@ final readonly class CategoryDoctrineRepository implements CategoryRepository
     public function getByReferenceForUpdate(CategoryReference $categoryReference): ?Category
     {
         $categoryData = $this->connection->fetchAssociative(
-            'SELECT * FROM categories WHERE reference = ? AND deleted_at IS NULL FOR UPDATE',
+            'SELECT * FROM categories WHERE active_reference = ? FOR UPDATE',
             [$categoryReference->value()],
         );
 

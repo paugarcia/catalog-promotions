@@ -35,6 +35,43 @@ use Symfony\Bundle\FrameworkBundle\Test\TestContainer;
 
 final class CategoryConcurrencyTest extends TestCase
 {
+    public function testReferenceLockDoesNotBlockAnotherCategory(): void
+    {
+        $kernel = new Kernel('test', true);
+        $kernel->boot();
+        $container = $kernel->getContainer()->get('test.service_container');
+        self::assertInstanceOf(TestContainer::class, $container);
+        $connection = $container->get('doctrine.dbal.default_connection');
+        self::assertInstanceOf(Connection::class, $connection);
+        $otherConnection = DriverManager::getConnection($connection->getParams());
+        $firstId = new CategoryId('a0000000-0000-4000-8000-' . bin2hex(random_bytes(6)));
+        $secondId = new CategoryId('a0000000-0000-4000-8000-' . bin2hex(random_bytes(6)));
+        $firstReference = new CategoryReference('lock-' . bin2hex(random_bytes(6)));
+        $secondReference = new CategoryReference('lock-' . bin2hex(random_bytes(6)));
+        $repository = new CategoryDoctrineRepository($connection);
+
+        try {
+            $repository->save(Category::create($firstId, new CategoryName('First'), $firstReference, new CategoryActive(true)));
+            $repository->save(Category::create($secondId, new CategoryName('Second'), $secondReference, new CategoryActive(true)));
+            $connection->beginTransaction();
+            self::assertNotNull($repository->getByReferenceForUpdate($firstReference));
+            $otherConnection->executeStatement('SET SESSION innodb_lock_wait_timeout = 1');
+            $otherConnection->beginTransaction();
+            self::assertNotNull((new CategoryDoctrineRepository($otherConnection))->getByIdForUpdate($secondId));
+        } finally {
+            if ($otherConnection->isTransactionActive()) {
+                $otherConnection->rollBack();
+            }
+            if ($connection->isTransactionActive()) {
+                $connection->rollBack();
+            }
+            $connection->delete('categories', ['id' => $firstId->value()]);
+            $connection->delete('categories', ['id' => $secondId->value()]);
+            $otherConnection->close();
+            $kernel->shutdown();
+        }
+    }
+
     public function testPartialUpdatePreservesConcurrentDeactivation(): void
     {
         $kernel = new Kernel('test', true);
