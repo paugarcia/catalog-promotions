@@ -17,15 +17,14 @@ final readonly class CreateCategoryApplicationService
     ) {
     }
 
-    public function create(Category $category): bool
+    public function create(Category $category): void
     {
         try {
             $this->saveCategory->save($category);
-            return true;
         } catch (CategoryAlreadyExistByIdException $exception) {
             $existingCategory = $this->categoryRepository->getById($category->categoryId());
             if ($existingCategory !== null && $existingCategory->toArray() === $category->toArray()) {
-                return false;
+                throw new CategoryAlreadyCreatedException();
             }
 
             throw $exception;

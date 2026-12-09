@@ -6,6 +6,7 @@ namespace App\Controller\Catalog\Category;
 
 use Catalog\Category\Application\Commands\CreateCategory\CreateCategoryCommand;
 use Catalog\Category\Application\Commands\CreateCategory\CreateCategoryCommandHandler;
+use Catalog\Category\Application\Commands\CreateCategory\CategoryAlreadyCreatedException;
 use Catalog\Category\Domain\Exceptions\CategoryAlreadyExistByIdException;
 use Catalog\Category\Domain\Exceptions\CategoryAlreadyExistByReferenceException;
 use Catalog\Category\Domain\Exceptions\InvalidCategoryNameException;
@@ -35,16 +36,16 @@ final class CreateCategoryController
         }
 
         try {
-            $created = $handler->handle(new CreateCategoryCommand($categoryId, $fields['name'], $fields['reference'], $fields['active']));
+            $handler->handle(new CreateCategoryCommand($categoryId, $fields['name'], $fields['reference'], $fields['active']));
+        } catch (CategoryAlreadyCreatedException $exception) {
+            return new Response(null, Response::HTTP_NO_CONTENT);
         } catch (CategoryAlreadyExistByIdException | CategoryAlreadyExistByReferenceException $exception) {
             return new JsonResponse(['message' => '[Error] ' . $exception->getMessage()], Response::HTTP_CONFLICT);
         } catch (InvalidCategoryNameException | InvalidCategoryReferenceException | InvalidUuidException $exception) {
             return new JsonResponse(['message' => '[Error] ' . $exception->getMessage()], Response::HTTP_BAD_REQUEST);
         }
 
-        return $created
-            ? new Response(null, Response::HTTP_CREATED, ['Location' => '/api/categories/' . $categoryId])
-            : new Response(null, Response::HTTP_NO_CONTENT);
+        return new Response(null, Response::HTTP_CREATED, ['Location' => '/api/categories/' . $categoryId]);
     }
 }
 

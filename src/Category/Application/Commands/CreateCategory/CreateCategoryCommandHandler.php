@@ -9,16 +9,19 @@ use Catalog\Category\Domain\ValueObjects\CategoryActive;
 use Catalog\Category\Domain\ValueObjects\CategoryId;
 use Catalog\Category\Domain\ValueObjects\CategoryName;
 use Catalog\Category\Domain\ValueObjects\CategoryReference;
+use Catalog\Shared\Application\Command;
+use Catalog\Shared\Application\CommandHandler;
 
-final readonly class CreateCategoryCommandHandler
+/** @implements CommandHandler<CreateCategoryCommand> */
+final readonly class CreateCategoryCommandHandler implements CommandHandler
 {
     public function __construct(private CreateCategoryApplicationService $applicationService)
     {
     }
 
-    public function handle(CreateCategoryCommand $command): bool
+    public function handle(Command $command): void
     {
-        return $this->applicationService->create(Category::create(
+        $this->applicationService->create(Category::create(
             new CategoryId($command->categoryId),
             new CategoryName($command->name),
             new CategoryReference($command->reference),
