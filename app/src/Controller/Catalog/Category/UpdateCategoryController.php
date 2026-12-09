@@ -8,6 +8,9 @@ use Catalog\Category\Application\Commands\UpdateCategory\UpdateCategoryCommand;
 use Catalog\Category\Application\Commands\UpdateCategory\UpdateCategoryCommandHandler;
 use Catalog\Category\Domain\Exceptions\CategoryAlreadyExistByReferenceException;
 use Catalog\Category\Domain\Exceptions\CategoryNotFoundByIdException;
+use Catalog\Category\Domain\Exceptions\InvalidCategoryNameException;
+use Catalog\Category\Domain\Exceptions\InvalidCategoryReferenceException;
+use Catalog\Shared\Domain\Exceptions\InvalidUuidException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -39,7 +42,7 @@ final class UpdateCategoryController
             return new JsonResponse(['message' => '[Error] ' . $exception->getMessage()], Response::HTTP_NOT_FOUND);
         } catch (CategoryAlreadyExistByReferenceException $exception) {
             return new JsonResponse(['message' => '[Error] ' . $exception->getMessage()], Response::HTTP_CONFLICT);
-        } catch (\DomainException | \InvalidArgumentException $exception) {
+        } catch (InvalidCategoryNameException | InvalidCategoryReferenceException | InvalidUuidException $exception) {
             return new JsonResponse(['message' => '[Error] ' . $exception->getMessage()], Response::HTTP_BAD_REQUEST);
         }
 

@@ -43,7 +43,8 @@ only.
 Create with `{"name":"Shoes","reference":"shoes","active":true}`. All three
 fields are required. For an update, send one or more of those fields, for example
 `{"name":"Footwear","active":false}`; omitted fields remain unchanged. Malformed
-JSON, invalid field values and invalid UUIDs return `400`.
+JSON, invalid field values, invalid UUIDs, unknown fields, null values and empty
+PATCH objects return `400`.
 
 The UUID identifies the category permanently. Its reference can change and must
 be unique among non-deleted categories. Deleted references can be reused with a

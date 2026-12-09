@@ -8,6 +8,9 @@ use Catalog\Category\Application\Commands\CreateCategory\CreateCategoryCommand;
 use Catalog\Category\Application\Commands\CreateCategory\CreateCategoryCommandHandler;
 use Catalog\Category\Domain\Exceptions\CategoryAlreadyExistByIdException;
 use Catalog\Category\Domain\Exceptions\CategoryAlreadyExistByReferenceException;
+use Catalog\Category\Domain\Exceptions\InvalidCategoryNameException;
+use Catalog\Category\Domain\Exceptions\InvalidCategoryReferenceException;
+use Catalog\Shared\Domain\Exceptions\InvalidUuidException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -35,7 +38,7 @@ final class CreateCategoryController
             $created = $handler->handle(new CreateCategoryCommand($categoryId, $fields['name'], $fields['reference'], $fields['active']));
         } catch (CategoryAlreadyExistByIdException | CategoryAlreadyExistByReferenceException $exception) {
             return new JsonResponse(['message' => '[Error] ' . $exception->getMessage()], Response::HTTP_CONFLICT);
-        } catch (\DomainException $exception) {
+        } catch (InvalidCategoryNameException | InvalidCategoryReferenceException | InvalidUuidException $exception) {
             return new JsonResponse(['message' => '[Error] ' . $exception->getMessage()], Response::HTTP_BAD_REQUEST);
         }
 
