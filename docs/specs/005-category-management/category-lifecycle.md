@@ -10,7 +10,7 @@ Categories currently have immutable IDs, names, references and active flags. The
 - Add `created_at`, `updated_at` and nullable `deleted_at` with a new migration. Backfill existing rows with migration time in UTC; do not imply this is their actual creation time.
 - Preserve IDs and creation times on updates. Set update time on effective changes, including deletion; repeated identical operations do not change it.
 - Allow changing name, reference and active state. A category can be deleted only when inactive and without products; deletion records a timestamp and retains relationships.
-- Normal ID, reference and list queries exclude deleted rows. Provide an explicit way for creation to detect reserved deleted IDs.
+- Normal ID, reference and list queries exclude deleted rows. Creation detects reserved deleted IDs through the primary-key constraint.
 - Enforce reference uniqueness among all non-deleted rows in the database, including under concurrency. Retain the existing comparison semantics and allow multiple historical deleted rows with the same reference.
 
 ## Out of Scope

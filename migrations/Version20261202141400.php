@@ -24,8 +24,7 @@ final class Version20261202141400 extends AbstractMigration
 
     public function down(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE categories DROP INDEX uniq_categories_active_reference, DROP COLUMN active_reference, ADD UNIQUE KEY uniq_categories_reference (reference)');
-        $this->addSql('ALTER TABLE categories DROP COLUMN created_at, DROP COLUMN updated_at, DROP COLUMN deleted_at');
+        $this->throwIrreversibleMigrationException('Reverting would restore deleted categories and can violate reference uniqueness.');
     }
 }
 
