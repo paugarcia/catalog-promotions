@@ -14,6 +14,7 @@ use Catalog\Category\Domain\ValueObjects\CategoryActive;
 use Catalog\Category\Domain\ValueObjects\CategoryId;
 use Catalog\Category\Domain\ValueObjects\CategoryName;
 use Catalog\Category\Domain\ValueObjects\CategoryReference;
+use App\Tests\Shared\TestInfrastructure\ImmediateTransactionManager;
 use PHPUnit\Framework\TestCase;
 
 final class UpdateCategoryTest extends TestCase
@@ -27,7 +28,7 @@ final class UpdateCategoryTest extends TestCase
             new CategoryActive(true),
         );
         $repository = $this->createMock(CategoryRepository::class);
-        $repository->method('getById')->willReturn($category);
+        $repository->method('getByIdForUpdate')->willReturn($category);
         $repository->expects(self::once())->method('update')->with(self::callback(
             static fn (Category $updated): bool => $updated->categoryId() === $category->categoryId()
                 && $updated->createdAt() === $category->createdAt()
@@ -36,7 +37,7 @@ final class UpdateCategoryTest extends TestCase
                 && $updated->isActive()
         ))->willReturn(true);
 
-        (new UpdateCategoryCommandHandler(new UpdateCategoryApplicationService($repository)))->handle(new UpdateCategoryCommand(
+        (new UpdateCategoryCommandHandler(new UpdateCategoryApplicationService($repository, new ImmediateTransactionManager())))->handle(new UpdateCategoryCommand(
             $category->categoryId()->value(), 'Updated', null, null,
         ));
     }
@@ -44,11 +45,11 @@ final class UpdateCategoryTest extends TestCase
     public function testRejectsMissingCategory(): void
     {
         $repository = $this->createMock(CategoryRepository::class);
-        $repository->method('getById')->willReturn(null);
+        $repository->method('getByIdForUpdate')->willReturn(null);
         $repository->expects(self::never())->method('update');
 
         $this->expectException(CategoryNotFoundByIdException::class);
-        (new UpdateCategoryCommandHandler(new UpdateCategoryApplicationService($repository)))->handle(new UpdateCategoryCommand(
+        (new UpdateCategoryCommandHandler(new UpdateCategoryApplicationService($repository, new ImmediateTransactionManager())))->handle(new UpdateCategoryCommand(
             '10000000-0000-4000-8000-000000000001', 'Updated', null, null,
         ));
     }
@@ -62,11 +63,11 @@ final class UpdateCategoryTest extends TestCase
             new CategoryActive(true),
         );
         $repository = $this->createMock(CategoryRepository::class);
-        $repository->method('getById')->willReturn($category);
+        $repository->method('getByIdForUpdate')->willReturn($category);
         $repository->expects(self::once())->method('update')->willReturn(false);
 
         $this->expectException(CategoryNotFoundByIdException::class);
-        (new UpdateCategoryCommandHandler(new UpdateCategoryApplicationService($repository)))->handle(
+        (new UpdateCategoryCommandHandler(new UpdateCategoryApplicationService($repository, new ImmediateTransactionManager())))->handle(
             new UpdateCategoryCommand($category->categoryId()->value(), 'Updated', null, null),
         );
     }
@@ -74,10 +75,10 @@ final class UpdateCategoryTest extends TestCase
     public function testRejectsUpdateWithoutFields(): void
     {
         $repository = $this->createMock(CategoryRepository::class);
-        $repository->expects(self::never())->method('getById');
+        $repository->expects(self::never())->method('getByIdForUpdate');
 
         $this->expectException(\InvalidArgumentException::class);
-        (new UpdateCategoryCommandHandler(new UpdateCategoryApplicationService($repository)))->handle(
+        (new UpdateCategoryCommandHandler(new UpdateCategoryApplicationService($repository, new ImmediateTransactionManager())))->handle(
             new UpdateCategoryCommand('10000000-0000-4000-8000-000000000001', null, null, null),
         );
     }

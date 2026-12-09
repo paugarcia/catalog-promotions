@@ -117,6 +117,10 @@ final class CategoryDoctrineRepositoryTest extends TestCase
 
             $updated = $category->update(new CategoryName('Updated'), new CategoryReference('new-' . bin2hex(random_bytes(6))), new CategoryActive(false));
             self::assertTrue($repository->update($updated));
+            $after = $connection->fetchAssociative('SELECT created_at, updated_at FROM categories WHERE id = ?', [$category->categoryId()->value()]);
+            self::assertNotFalse($after);
+            self::assertSame($before['created_at'], $after['created_at']);
+            self::assertNotSame($before['updated_at'], $after['updated_at']);
             $stored = $repository->getById($category->categoryId());
             self::assertNotNull($stored);
             self::assertSame($updated->toArray(), $stored->toArray());

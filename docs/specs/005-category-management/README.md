@@ -1,6 +1,6 @@
 # Category management
 
-Status: 📝 Specified
+Status: ✅ Completed
 
 Expose separate category creation, partial update, logical deletion, detail and list use cases. Preserve category identity and historical relationships while preventing new assignments to unavailable categories.
 

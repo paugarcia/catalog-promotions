@@ -30,6 +30,31 @@ only.
 - `GET http://localhost:33000/api/products-with-discounts` (All products)
 - `GET http://localhost:33000/api/products-with-discounts?filterByCategory=boots` (filter by category)
 
+### Category management
+
+| Method and path | Behavior |
+|---|---|
+| `PUT /api/categories/{categoryId}` | Create with a client-provided UUID. Returns `201` and `Location` on creation, `204` for an identical retry, or `409` for an existing UUID with different data, a deleted UUID, or a reference in use. |
+| `PATCH /api/categories/{categoryId}` | Update the supplied fields. Returns `204`, `404` if absent or deleted, or `409` if the reference is in use. |
+| `DELETE /api/categories/{categoryId}` | Delete logically. Returns `204`, `404` if absent or already deleted, or `409` if active or associated with products. |
+| `GET /api/categories/{categoryId}` | Return one non-deleted category, or `404`. |
+| `GET /api/categories` | List non-deleted categories, including inactive ones, without pagination or filters. |
+
+Create with `{"name":"Shoes","reference":"shoes","active":true}`. All three
+fields are required. For an update, send one or more of those fields, for example
+`{"name":"Footwear","active":false}`; omitted fields remain unchanged. Malformed
+JSON, invalid field values and invalid UUIDs return `400`.
+
+The UUID identifies the category permanently. Its reference can change and must
+be unique among non-deleted categories. Deleted references can be reused with a
+new UUID. Responses expose `created_at` in UTC; a migrated category's creation
+date is the migration time because its original creation date is unknown.
+
+Deletion requires an inactive category without products. Deleted categories are
+hidden from normal reads and cannot receive new assignments. Inactive categories
+remain visible but cannot receive new products or discounts; existing assignments
+are retained. Deleting a category retains its existing discounts.
+
 ## TESTS
 - Run the complete suite: `make test`
 - Generate an HTML coverage report in `build/test/phpunit/`: `make coverage-html`
@@ -56,12 +81,11 @@ test suite.
 For future schema changes, run `make migration`, implement the generated
 migration, and apply it with `make migrate`.
 
-Categories are stored as a separate aggregate. Their unique `reference` keeps
-the existing product API's `category` string stable, while products and
+Categories are stored as a separate aggregate. Their `reference` is used by
+the existing product API's `category` string, while products and
 category discounts reference the category UUID in the database. Existing
-category references are migrated as active categories. Category application
-use cases are available internally; HTTP endpoints for category management
-are not part of the current API.
+category references are migrated as active categories. Changing a reference
+changes the category value returned by the product API and used in filters.
 
 The category schema change is split into sequential migrations: create and seed
 categories, add nullable ID columns, backfill and verify the existing references,
