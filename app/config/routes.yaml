@@ -40,3 +40,8 @@ category_update:
     path: /api/categories/{categoryId}
     controller: App\Controller\Catalog\Category\UpdateCategoryController
     methods: [PATCH]
+
+category_create:
+    path: /api/categories/{categoryId}
+    controller: App\Controller\Catalog\Category\CreateCategoryController
+    methods: [PUT]
