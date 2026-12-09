@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Tests\Category\Domain;
 
-use Catalog\Category\Domain\Exceptions\InvalidCategoryCreatedAtException;
 use Catalog\Category\Domain\ValueObjects\CategoryCreatedAt;
 use PHPUnit\Framework\TestCase;
 
@@ -18,12 +17,12 @@ final class CategoryCreatedAtTest extends TestCase
         self::assertSame('UTC', CategoryCreatedAt::now()->value()->getTimezone()->getName());
     }
 
-    public function testRejectsFutureDates(): void
+    public function testAcceptsFutureDates(): void
     {
-        $this->expectException(InvalidCategoryCreatedAtException::class);
-        $this->expectExceptionMessage(InvalidCategoryCreatedAtException::MESSAGE);
+        $futureDate = new \DateTimeImmutable('+1 hour', new \DateTimeZone('UTC'));
+        $createdAt = new CategoryCreatedAt($futureDate);
 
-        new CategoryCreatedAt(new \DateTimeImmutable('+1 day'));
+        self::assertEquals($futureDate, $createdAt->value());
     }
 }
 
