@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace Catalog\Category\Domain\ValueObjects;
 
 use Catalog\Category\Domain\Exceptions\InvalidCategoryReferenceException;
+use Catalog\Shared\Domain\ValueObjects\StringValueObject;
 
-final readonly class CategoryReference
+final readonly class CategoryReference extends StringValueObject
 {
-    public function __construct(private string $reference)
+    public function __construct(string $reference)
     {
+        parent::__construct($reference);
+
         if (trim($reference) === '') {
             throw new InvalidCategoryReferenceException(InvalidCategoryReferenceException::EMPTY_REASON);
         }
@@ -27,10 +30,5 @@ final readonly class CategoryReference
         if ($referenceLength > 700) {
             throw new InvalidCategoryReferenceException(InvalidCategoryReferenceException::TOO_LONG_REASON);
         }
-    }
-
-    public function value(): string
-    {
-        return $this->reference;
     }
 }

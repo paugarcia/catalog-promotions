@@ -5,25 +5,22 @@ declare(strict_types=1);
 namespace Catalog\Product\Domain\ValueObjects;
 
 use Catalog\Product\Domain\Exceptions\InvalidDiscountPercentageException;
+use Catalog\Shared\Domain\ValueObjects\IntegerValueObject;
 
-final readonly class DiscountPercentage
+final readonly class DiscountPercentage extends IntegerValueObject
 {
     public const MIN_PERCENTAGE = 1;
     public const MAX_PERCENTAGE = 100;
 
-    public function __construct(private int $percentage)
+    public function __construct(int $percentage)
     {
+        parent::__construct($percentage);
         $this->validatePercentage($percentage);
-    }
-
-    public function value(): int
-    {
-        return $this->percentage;
     }
 
     public function __toString(): string
     {
-        return $this->percentage . "%";
+        return $this->value() . "%";
     }
 
     private function validatePercentage(int $percentage): void
