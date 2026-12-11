@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Catalog\Category\Domain;
 
-use Catalog\Category\Domain\Exceptions\ActiveCategoryCannotBeDeletedException;
-use Catalog\Category\Domain\Exceptions\CategoryWithProductsCannotBeDeletedException;
 use Catalog\Category\Domain\ValueObjects\CategoryActive;
 use Catalog\Category\Domain\ValueObjects\CategoryCreatedAt;
 use Catalog\Category\Domain\ValueObjects\CategoryId;
@@ -14,8 +12,6 @@ use Catalog\Category\Domain\ValueObjects\CategoryReference;
 
 final class Category
 {
-    private bool $deleted = false;
-
     public function __construct(
         private readonly CategoryId $categoryId,
         private readonly CategoryName $categoryName,
@@ -73,29 +69,9 @@ final class Category
         return new self($this->categoryId, $categoryName, $categoryReference, $categoryActive, $this->createdAt);
     }
 
-    public function delete(bool $hasProducts): self
+    public function delete(bool $hasProducts): DeletedCategory
     {
-        $this->ensureCanBeDeleted($hasProducts);
-        $deletedCategory = clone $this;
-        $deletedCategory->deleted = true;
-
-        return $deletedCategory;
-    }
-
-    public function isDeleted(): bool
-    {
-        return $this->deleted;
-    }
-
-    private function ensureCanBeDeleted(bool $hasProducts): void
-    {
-        if ($this->isActive()) {
-            throw new ActiveCategoryCannotBeDeletedException();
-        }
-
-        if ($hasProducts) {
-            throw new CategoryWithProductsCannotBeDeletedException();
-        }
+        return new DeletedCategory($this, $hasProducts);
     }
 
     /**

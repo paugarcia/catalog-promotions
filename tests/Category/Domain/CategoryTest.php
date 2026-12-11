@@ -84,9 +84,7 @@ final class CategoryTest extends TestCase
 
         $deletedCategory = $category->delete($hasProducts);
         self::assertNull($expectedMessage);
-        self::assertTrue($deletedCategory->isDeleted());
-        self::assertFalse($category->isDeleted());
-        self::assertSame($category->toArray(), $deletedCategory->toArray());
+        self::assertSame($category->categoryId(), $deletedCategory->categoryId());
     }
 
     /** @return iterable<string, array{bool, bool, class-string<\DomainException>|null, ?string}> */

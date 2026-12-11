@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Catalog\Category\Domain\Repository;
 
 use Catalog\Category\Domain\Category;
+use Catalog\Category\Domain\DeletedCategory;
 use Catalog\Category\Domain\ValueObjects\CategoryId;
 use Catalog\Category\Domain\ValueObjects\CategoryReference;
 
@@ -29,8 +30,7 @@ interface CategoryRepository
 
     public function getByReferenceForUpdate(CategoryReference $categoryReference): ?Category;
 
-    /** Soft-deletes a category that Category::delete() has marked as deleted. */
-    public function delete(Category $category): void;
+    public function delete(DeletedCategory $deletedCategory): void;
 
     public function getByReference(CategoryReference $categoryReference): ?Category;
 }

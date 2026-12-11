@@ -6,6 +6,7 @@ namespace App\Tests\Category\Application;
 
 use Catalog\Category\Application\Commands\DeleteCategory\DeleteCategoryApplicationService;
 use Catalog\Category\Domain\Category;
+use Catalog\Category\Domain\DeletedCategory;
 use Catalog\Category\Domain\Exceptions\ActiveCategoryCannotBeDeletedException;
 use Catalog\Category\Domain\Exceptions\CategoryNotFoundByIdException;
 use Catalog\Category\Domain\Exceptions\CategoryWithProductsCannotBeDeletedException;
@@ -31,8 +32,7 @@ final class DeleteCategoryTest extends TestCase
         $categoryRepository = $this->createMock(CategoryRepository::class);
         $categoryRepository->method('getByIdForUpdate')->willReturn($category);
         $categoryRepository->expects(self::once())->method('delete')->with(self::callback(
-            static fn (Category $deletedCategory): bool => $deletedCategory->isDeleted()
-                && $deletedCategory->categoryId()->value() === $category->categoryId()->value(),
+            static fn (DeletedCategory $deletedCategory): bool => $deletedCategory->categoryId() === $category->categoryId(),
         ));
         $productRepository = $this->createMock(ProductRepository::class);
         $productRepository->method('getByCategoryId')->willReturn([]);
