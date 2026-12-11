@@ -18,7 +18,7 @@ final readonly class ProductSku extends StringValueObject
     private function validateSku(string $productSku): void
     {
         if (trim($productSku) === '') {
-            throw new InvalidProductSkuException("Invalid product sku, can't be empty.");
+            throw new InvalidProductSkuException();
         }
     }
 }

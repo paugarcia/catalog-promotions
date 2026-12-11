@@ -18,9 +18,7 @@ final readonly class ProductPriceDiscountPercentage extends StringValueObject
     private function validateFormat(string $productPriceDiscountPercentage): void
     {
         if (substr($productPriceDiscountPercentage, -1) !== '%') {
-            throw new InvalidProductPriceDiscountPercentageException(
-                "Invalid format in ProductPriceDiscountPercentage, must end with '%'"
-            );
+            throw new InvalidProductPriceDiscountPercentageException();
         }
     }
 }

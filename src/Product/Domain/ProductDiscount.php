@@ -57,9 +57,7 @@ final class ProductDiscount
     private function validateParams(): void
     {
         if ($this->productSku === null && $this->categoryId === null) {
-            throw new InvalidProductDiscountException(
-                sprintf("ProductDiscount not created - Invalid sku and category")
-            );
+            throw new InvalidProductDiscountException();
         }
     }
 }
