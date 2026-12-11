@@ -7,6 +7,7 @@ namespace App\Tests\Product\Application\Commands;
 use App\Tests\Shared\TestInfrastructure\CatalogTest;
 use Catalog\Category\Domain\Category;
 use Catalog\Category\Domain\Exceptions\CategoryNotFoundException;
+use Catalog\Category\Domain\Exceptions\InactiveCategoryException;
 use Catalog\Category\Domain\Repository\CategoryRepository;
 use Catalog\Category\Domain\ValueObjects\CategoryActive;
 use Catalog\Category\Domain\ValueObjects\CategoryId;
@@ -44,7 +45,7 @@ final class SaveProductBehaviourTest extends CatalogTest
         $productRepository = $this->createMock(ProductRepository::class);
         $command = new SaveProductCommand($productId, $productSku, $name, 'boots', $price);
         $commandHandler = new SaveProductCommandHandler(
-            new SaveProductApplicationService($productRepository, $this->createCategoryRepository())
+            new SaveProductApplicationService($productRepository, $this->createCategoryRepository(), new \App\Tests\Shared\TestInfrastructure\ImmediateTransactionManager())
         );
 
         $productRepository->expects(self::once())->method('getById');
@@ -58,7 +59,7 @@ final class SaveProductBehaviourTest extends CatalogTest
     {
         $product = $this->createProduct();
         $productRepository = $this->createMock(ProductRepository::class);
-        $service = new SaveProductApplicationService($productRepository, $this->createCategoryRepository());
+        $service = new SaveProductApplicationService($productRepository, $this->createCategoryRepository(), new \App\Tests\Shared\TestInfrastructure\ImmediateTransactionManager());
 
         $productRepository->expects(self::once())
             ->method('getById')
@@ -88,7 +89,7 @@ final class SaveProductBehaviourTest extends CatalogTest
             $product->productPrice(),
         );
         $productRepository = $this->createMock(ProductRepository::class);
-        $service = new SaveProductApplicationService($productRepository, $this->createCategoryRepository());
+        $service = new SaveProductApplicationService($productRepository, $this->createCategoryRepository(), new \App\Tests\Shared\TestInfrastructure\ImmediateTransactionManager());
 
         $productRepository->method('getById')->willReturn($existingProduct);
         $productRepository->expects(self::never())->method('getBySku');
@@ -108,7 +109,7 @@ final class SaveProductBehaviourTest extends CatalogTest
     {
         $product = $this->createProduct();
         $productRepository = $this->createMock(ProductRepository::class);
-        $service = new SaveProductApplicationService($productRepository, $this->createCategoryRepository());
+        $service = new SaveProductApplicationService($productRepository, $this->createCategoryRepository(), new \App\Tests\Shared\TestInfrastructure\ImmediateTransactionManager());
 
         $productRepository->method('getById')->willReturn(null);
         $productRepository->method('getBySku')->willReturn($product);
@@ -130,7 +131,7 @@ final class SaveProductBehaviourTest extends CatalogTest
         $productRepository->method('getById')->willReturn(null);
         $productRepository->method('getBySku')->willReturn(null);
         $productRepository->expects(self::never())->method('save');
-        $service = new SaveProductApplicationService($productRepository, $this->createCategoryRepository());
+        $service = new SaveProductApplicationService($productRepository, $this->createCategoryRepository(), new \App\Tests\Shared\TestInfrastructure\ImmediateTransactionManager());
 
         $this->expectException(CategoryNotFoundException::class);
         $this->expectExceptionMessage(sprintf(CategoryNotFoundException::MESSAGE_TEMPLATE, 'unknown-category'));
@@ -139,6 +140,28 @@ final class SaveProductBehaviourTest extends CatalogTest
             new ProductSku($this->faker->numerify('sku-####')),
             new ProductName($this->faker->company()),
             new CategoryReference('unknown-category'),
+            new ProductPrice(5),
+        );
+    }
+
+    public function testProductWithInactiveCategoryShouldNotBeSaved(): void
+    {
+        $categoryRepository = $this->createMock(CategoryRepository::class);
+        $categoryRepository->method('getByReferenceForUpdate')->willReturn(Category::create(
+            new CategoryId(self::CATEGORY_ID),
+            new CategoryName('boots'),
+            new CategoryReference('boots'),
+            new CategoryActive(false),
+        ));
+        $productRepository = $this->createMock(ProductRepository::class);
+        $productRepository->expects(self::never())->method('save');
+
+        $this->expectException(InactiveCategoryException::class);
+        (new SaveProductApplicationService($productRepository, $categoryRepository, new \App\Tests\Shared\TestInfrastructure\ImmediateTransactionManager()))->save(
+            new ProductId($this->faker->uuid()),
+            new ProductSku('inactive-category-sku'),
+            new ProductName('Product'),
+            new CategoryReference('boots'),
             new ProductPrice(5),
         );
     }
@@ -157,7 +180,7 @@ final class SaveProductBehaviourTest extends CatalogTest
     private function createCategoryRepository(): CategoryRepository
     {
         $categoryRepository = $this->createMock(CategoryRepository::class);
-        $categoryRepository->method('getByReference')->willReturnCallback(
+        $categoryRepository->method('getByReferenceForUpdate')->willReturnCallback(
             fn (CategoryReference $reference): ?Category => $reference->value() === 'boots'
                 ? Category::create(
                     new CategoryId(self::CATEGORY_ID),

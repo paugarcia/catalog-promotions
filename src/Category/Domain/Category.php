@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Catalog\Category\Domain;
 
 use Catalog\Category\Domain\ValueObjects\CategoryActive;
+use Catalog\Category\Domain\ValueObjects\CategoryCreatedAt;
 use Catalog\Category\Domain\ValueObjects\CategoryId;
 use Catalog\Category\Domain\ValueObjects\CategoryName;
 use Catalog\Category\Domain\ValueObjects\CategoryReference;
@@ -16,6 +17,7 @@ final class Category
         private readonly CategoryName $categoryName,
         private readonly CategoryReference $categoryReference,
         private readonly CategoryActive $categoryActive,
+        private readonly CategoryCreatedAt $createdAt,
     ) {
     }
 
@@ -24,8 +26,9 @@ final class Category
         CategoryName $categoryName,
         CategoryReference $categoryReference,
         CategoryActive $categoryActive,
+        ?CategoryCreatedAt $createdAt = null,
     ): self {
-        return new self($categoryId, $categoryName, $categoryReference, $categoryActive);
+        return new self($categoryId, $categoryName, $categoryReference, $categoryActive, $createdAt ?? CategoryCreatedAt::now());
     }
 
     public function categoryId(): CategoryId
@@ -46,6 +49,29 @@ final class Category
     public function categoryActive(): CategoryActive
     {
         return $this->categoryActive;
+    }
+
+    public function isActive(): bool
+    {
+        return $this->categoryActive->value();
+    }
+
+    public function createdAt(): CategoryCreatedAt
+    {
+        return $this->createdAt;
+    }
+
+    public function update(
+        CategoryName $categoryName,
+        CategoryReference $categoryReference,
+        CategoryActive $categoryActive,
+    ): self {
+        return new self($this->categoryId, $categoryName, $categoryReference, $categoryActive, $this->createdAt);
+    }
+
+    public function delete(bool $hasProducts): DeletedCategory
+    {
+        return new DeletedCategory($this, $hasProducts);
     }
 
     /**
