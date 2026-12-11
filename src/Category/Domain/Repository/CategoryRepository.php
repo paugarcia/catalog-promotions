@@ -15,6 +15,12 @@ interface CategoryRepository
 
     public function save(Category $category): void;
 
+    /**
+     * Persists the category's current state; unchanged fields are not rewritten.
+     *
+     * @return bool true when the category still exists and is not deleted, whether or not any field changed;
+     *              false when it is missing or was deleted, so nothing could be updated
+     */
     public function update(Category $category): bool;
 
     public function getById(CategoryId $categoryId): ?Category;
@@ -23,7 +29,8 @@ interface CategoryRepository
 
     public function getByReferenceForUpdate(CategoryReference $categoryReference): ?Category;
 
-    public function delete(CategoryId $categoryId): void;
+    /** Soft-deletes a category that Category::delete() has marked as deleted. */
+    public function delete(Category $category): void;
 
     public function getByReference(CategoryReference $categoryReference): ?Category;
 }

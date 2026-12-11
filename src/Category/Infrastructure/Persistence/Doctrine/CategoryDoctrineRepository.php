@@ -124,11 +124,15 @@ final readonly class CategoryDoctrineRepository implements CategoryRepository
         return $categoryData === false ? null : $this->hydrateCategory($categoryData);
     }
 
-    public function delete(CategoryId $categoryId): void
+    public function delete(Category $category): void
     {
+        if (!$category->isDeleted()) {
+            throw new \LogicException('Only a category marked as deleted by Category::delete() can be deleted.');
+        }
+
         $this->connection->executeStatement(
             'UPDATE categories SET deleted_at = UTC_TIMESTAMP(6), updated_at = UTC_TIMESTAMP(6) WHERE id = ? AND deleted_at IS NULL',
-            [$categoryId->value()],
+            [$category->categoryId()->value()],
         );
     }
 

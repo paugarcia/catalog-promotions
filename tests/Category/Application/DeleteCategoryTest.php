@@ -30,7 +30,10 @@ final class DeleteCategoryTest extends TestCase
         $category = $this->category(false);
         $categoryRepository = $this->createMock(CategoryRepository::class);
         $categoryRepository->method('getByIdForUpdate')->willReturn($category);
-        $categoryRepository->expects(self::once())->method('delete')->with($category->categoryId());
+        $categoryRepository->expects(self::once())->method('delete')->with(self::callback(
+            static fn (Category $deletedCategory): bool => $deletedCategory->isDeleted()
+                && $deletedCategory->categoryId()->value() === $category->categoryId()->value(),
+        ));
         $productRepository = $this->createMock(ProductRepository::class);
         $productRepository->method('getByCategoryId')->willReturn([]);
 

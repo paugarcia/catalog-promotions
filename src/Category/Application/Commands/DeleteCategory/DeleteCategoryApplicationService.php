@@ -28,8 +28,8 @@ final readonly class DeleteCategoryApplicationService
                 throw new CategoryNotFoundByIdException($categoryId);
             }
 
-            $category->ensureCanBeDeleted($this->productRepository->getByCategoryId($categoryId) !== []);
-            $this->categoryRepository->delete($categoryId);
+            $hasProducts = $this->productRepository->getByCategoryId($categoryId) !== [];
+            $this->categoryRepository->delete($category->delete($hasProducts));
         });
     }
 }

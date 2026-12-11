@@ -82,8 +82,11 @@ final class CategoryTest extends TestCase
             $this->expectExceptionMessage($expectedMessage);
         }
 
-        $category->ensureCanBeDeleted($hasProducts);
+        $deletedCategory = $category->delete($hasProducts);
         self::assertNull($expectedMessage);
+        self::assertTrue($deletedCategory->isDeleted());
+        self::assertFalse($category->isDeleted());
+        self::assertSame($category->toArray(), $deletedCategory->toArray());
     }
 
     /** @return iterable<string, array{bool, bool, class-string<\DomainException>|null, ?string}> */

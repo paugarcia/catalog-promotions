@@ -14,6 +14,8 @@ use Catalog\Category\Domain\ValueObjects\CategoryReference;
 
 final class Category
 {
+    private bool $deleted = false;
+
     public function __construct(
         private readonly CategoryId $categoryId,
         private readonly CategoryName $categoryName,
@@ -71,7 +73,21 @@ final class Category
         return new self($this->categoryId, $categoryName, $categoryReference, $categoryActive, $this->createdAt);
     }
 
-    public function ensureCanBeDeleted(bool $hasProducts): void
+    public function delete(bool $hasProducts): self
+    {
+        $this->ensureCanBeDeleted($hasProducts);
+        $deletedCategory = clone $this;
+        $deletedCategory->deleted = true;
+
+        return $deletedCategory;
+    }
+
+    public function isDeleted(): bool
+    {
+        return $this->deleted;
+    }
+
+    private function ensureCanBeDeleted(bool $hasProducts): void
     {
         if ($this->isActive()) {
             throw new ActiveCategoryCannotBeDeletedException();

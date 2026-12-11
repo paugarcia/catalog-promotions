@@ -12,6 +12,7 @@ use Catalog\Category\Domain\ValueObjects\CategoryActive;
 use Catalog\Category\Domain\ValueObjects\CategoryId;
 use Catalog\Category\Domain\ValueObjects\CategoryName;
 use Catalog\Category\Domain\ValueObjects\CategoryReference;
+use Catalog\Category\Infrastructure\Persistence\Doctrine\CategoryDoctrineRepository;
 use Catalog\Product\Domain\ProductDiscount;
 use Catalog\Product\Domain\Repository\ProductDiscountRepository;
 use Catalog\Product\Domain\Repository\ProductRepository;
@@ -54,6 +55,21 @@ final class CategoryDoctrineRepositoryTest extends TestCase
             $connection->delete('categories', ['id' => $category->categoryId()->value()]);
             $kernel->shutdown();
         }
+    }
+
+    public function testRejectsDeletingCategoryNotMarkedAsDeleted(): void
+    {
+        $connection = $this->createMock(Connection::class);
+        $connection->expects(self::never())->method('executeStatement');
+        $category = Category::create(
+            new CategoryId('50000000-0000-4000-8000-000000000001'),
+            new CategoryName('Inactive category'),
+            new CategoryReference('inactive-category'),
+            new CategoryActive(false),
+        );
+
+        $this->expectException(\LogicException::class);
+        (new CategoryDoctrineRepository($connection))->delete($category);
     }
 
     public function testDeletedCategoryIsHiddenButItsReferenceCanBeReused(): void
