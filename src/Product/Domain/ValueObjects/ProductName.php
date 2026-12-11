@@ -18,7 +18,7 @@ final readonly class ProductName extends StringValueObject
     private function validateName(string $name): void
     {
         if (trim($name) === '') {
-            throw new InvalidProductNameException("Invalid product name, can't be empty.");
+            throw new InvalidProductNameException();
         }
     }
 }

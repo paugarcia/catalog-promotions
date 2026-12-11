@@ -26,14 +26,7 @@ final readonly class DiscountPercentage extends IntegerValueObject
     private function validatePercentage(int $percentage): void
     {
         if ($percentage < self::MIN_PERCENTAGE || $percentage > self::MAX_PERCENTAGE) {
-            throw new InvalidDiscountPercentageException(
-                sprintf(
-                    "Invalid percentage (%s), must be between %d and %d.",
-                    $percentage,
-                    self::MIN_PERCENTAGE,
-                    self::MAX_PERCENTAGE
-                )
-            );
+            throw new InvalidDiscountPercentageException($percentage, self::MIN_PERCENTAGE, self::MAX_PERCENTAGE);
         }
     }
 }

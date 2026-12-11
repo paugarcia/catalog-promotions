@@ -18,9 +18,7 @@ final readonly class ProductPrice extends IntegerValueObject
     private function validateProductPrice(int $price): void
     {
         if ($price <= 0) {
-            throw new InvalidProductPriceException(
-                sprintf("Invalid price (%s), must be greater than 0.", $price)
-            );
+            throw new InvalidProductPriceException($price);
         }
     }
 }
