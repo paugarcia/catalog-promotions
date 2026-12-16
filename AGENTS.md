@@ -6,6 +6,14 @@
 - Keep commands and queries on their separate paths. Extend the nearby project pattern before introducing a new abstraction or layer.
 - Read the [README](./README.md) for setup, API behavior, and available commands instead of restating those details here.
 
+## Finish a change completely
+
+A change is done only when all of these hold:
+
+- `make test` and `make phpstan` pass. Report any failure with its output instead of presenting the change as finished.
+- When the API behavior changes, the related spec under `docs/specs/` and the [README](./README.md) describe the new behavior.
+- When the database schema changes, a migration implements it, following the migration rules below.
+
 ## Write in English
 
 - Write everything stored in the repository or its history in English: code and identifiers, code comments, commit messages, pull request titles and descriptions, specs, and documentation.
