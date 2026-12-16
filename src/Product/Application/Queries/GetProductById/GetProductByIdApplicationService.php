@@ -16,7 +16,7 @@ final readonly class GetProductByIdApplicationService
     ) {
     }
 
-    /** @return array{productId: string, sku: string, name: string, category: string, price: int}|null */
+    /** @return array{productId: string, sku: string, name: string, category: string, price: int, created_at: string}|null */
     public function getById(ProductId $productId): ?array
     {
         $product = $this->repository->getById($productId);

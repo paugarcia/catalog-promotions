@@ -14,7 +14,7 @@ final readonly class GetProductByIdQueryHandler implements QueryHandler
     }
 
     /**
-     * @return array{productId: string, sku: string, name: string, category: string, price: int}|null
+     * @return array{productId: string, sku: string, name: string, category: string, price: int, created_at: string}|null
      */
     public function handle(GetProductByIdQuery $query): ?array
     {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Catalog\Product\Domain;
 
+use Catalog\Product\Domain\ValueObjects\ProductCreatedAt;
 use Catalog\Product\Domain\ValueObjects\ProductId;
 use Catalog\Product\Domain\ValueObjects\ProductName;
 use Catalog\Product\Domain\ValueObjects\ProductPrice;
@@ -17,7 +18,8 @@ final class Product
         private readonly ProductSku $productSku,
         private readonly ProductName $productName,
         private readonly CategoryId $categoryId,
-        private readonly ProductPrice $productPrice
+        private readonly ProductPrice $productPrice,
+        private readonly ProductCreatedAt $createdAt,
     ) {
     }
 
@@ -26,9 +28,10 @@ final class Product
         ProductSku $productSku,
         ProductName $productName,
         CategoryId $categoryId,
-        ProductPrice $productPrice
+        ProductPrice $productPrice,
+        ?ProductCreatedAt $createdAt = null,
     ): self {
-        return new self($productId, $productSku, $productName, $categoryId, $productPrice);
+        return new self($productId, $productSku, $productName, $categoryId, $productPrice, $createdAt ?? ProductCreatedAt::now());
     }
 
     public function productId(): ProductId
@@ -54,6 +57,16 @@ final class Product
     public function productPrice(): ProductPrice
     {
         return $this->productPrice;
+    }
+
+    public function createdAt(): ProductCreatedAt
+    {
+        return $this->createdAt;
+    }
+
+    public function update(ProductName $productName, CategoryId $categoryId, ProductPrice $productPrice): self
+    {
+        return new self($this->productId, $this->productSku, $productName, $categoryId, $productPrice, $this->createdAt);
     }
 
     public function equals(self $other): bool

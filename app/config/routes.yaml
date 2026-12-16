@@ -16,10 +16,25 @@ product_by_id:
     controller: App\Controller\Catalog\Product\GetProductByIdController
     methods: [GET]
 
+product_list:
+    path: /api/products
+    controller: App\Controller\Catalog\Product\GetProductsController
+    methods: [GET]
+
 product_create:
     path: /api/products/{productId}
     controller: App\Controller\Catalog\Product\CreateProductController
     methods: [PUT]
+
+product_update:
+    path: /api/products/{productId}
+    controller: App\Controller\Catalog\Product\UpdateProductController
+    methods: [PATCH]
+
+product_delete:
+    path: /api/products/{productId}
+    controller: App\Controller\Catalog\Product\DeleteProductController
+    methods: [DELETE]
 
 category_list:
     path: /api/categories

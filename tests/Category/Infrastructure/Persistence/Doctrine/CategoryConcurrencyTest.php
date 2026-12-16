@@ -17,7 +17,7 @@ use Catalog\Category\Domain\ValueObjects\CategoryId;
 use Catalog\Category\Domain\ValueObjects\CategoryName;
 use Catalog\Category\Domain\ValueObjects\CategoryReference;
 use Catalog\Category\Infrastructure\Persistence\Doctrine\CategoryDoctrineRepository;
-use Catalog\Product\Application\Commands\SaveProduct\SaveProductApplicationService;
+use Catalog\Product\Application\Commands\CreateProduct\CreateProductApplicationService;
 use Catalog\Product\Application\Commands\SaveProductDiscount\SaveProductDiscountApplicationService;
 use Catalog\Product\Domain\ValueObjects\DiscountPercentage;
 use Catalog\Product\Domain\ValueObjects\ProductId;
@@ -135,9 +135,9 @@ final class CategoryConcurrencyTest extends TestCase
             $connection->beginTransaction();
             self::assertTrue($repository->update($category->update($category->categoryName(), $reference, new CategoryActive(false))));
             $otherConnection->executeStatement('SET SESSION innodb_lock_wait_timeout = 1');
-            $creation = new SaveProductApplicationService(new ProductDoctrineRepository($otherConnection), new CategoryDoctrineRepository($otherConnection), new DoctrineTransactionManager($otherConnection));
+            $creation = new CreateProductApplicationService(new ProductDoctrineRepository($otherConnection), new CategoryDoctrineRepository($otherConnection), new DoctrineTransactionManager($otherConnection));
             try {
-                $creation->save($productId, new ProductSku('concurrent-' . bin2hex(random_bytes(6))), new ProductName('Product'), $reference, new ProductPrice(100));
+                $creation->create($productId, new ProductSku('concurrent-' . bin2hex(random_bytes(6))), new ProductName('Product'), $reference, new ProductPrice(100));
                 self::fail('Product creation should wait for deactivation.');
             } catch (LockWaitTimeoutException) {
                 self::assertTrue($connection->isTransactionActive());
@@ -159,7 +159,7 @@ final class CategoryConcurrencyTest extends TestCase
                 self::assertFalse($repository->getById($categoryId)?->isActive());
             }
             $this->expectException(InactiveCategoryException::class);
-            $creation->save($productId, new ProductSku('concurrent-' . bin2hex(random_bytes(6))), new ProductName('Product'), $reference, new ProductPrice(100));
+            $creation->create($productId, new ProductSku('concurrent-' . bin2hex(random_bytes(6))), new ProductName('Product'), $reference, new ProductPrice(100));
         } finally {
             if ($connection->isTransactionActive()) {
                 $connection->rollBack();
@@ -228,8 +228,8 @@ final class CategoryConcurrencyTest extends TestCase
         try {
             $categoryRepository->save($category);
             $connection->beginTransaction();
-            $creation = new SaveProductApplicationService(new ProductDoctrineRepository($connection), $categoryRepository, new DoctrineTransactionManager($connection));
-            $creation->save($productId, new ProductSku('concurrent-' . bin2hex(random_bytes(6))), new ProductName('Product'), $reference, new ProductPrice(100));
+            $creation = new CreateProductApplicationService(new ProductDoctrineRepository($connection), $categoryRepository, new DoctrineTransactionManager($connection));
+            $creation->create($productId, new ProductSku('concurrent-' . bin2hex(random_bytes(6))), new ProductName('Product'), $reference, new ProductPrice(100));
             $otherConnection->executeStatement('SET SESSION innodb_lock_wait_timeout = 1');
             $otherCategoryRepository = new CategoryDoctrineRepository($otherConnection);
             $newReference = new CategoryReference('renamed-' . bin2hex(random_bytes(6)));
@@ -293,10 +293,10 @@ final class CategoryConcurrencyTest extends TestCase
             $deletion = new DeleteCategoryApplicationService($categoryRepository, new ProductDoctrineRepository($connection), new DoctrineTransactionManager($connection));
             $deletion->delete($categoryId->value());
             $otherConnection->executeStatement('SET SESSION innodb_lock_wait_timeout = 1');
-            $creation = new SaveProductApplicationService(new ProductDoctrineRepository($otherConnection), new CategoryDoctrineRepository($otherConnection), new DoctrineTransactionManager($otherConnection));
+            $creation = new CreateProductApplicationService(new ProductDoctrineRepository($otherConnection), new CategoryDoctrineRepository($otherConnection), new DoctrineTransactionManager($otherConnection));
 
             try {
-                $creation->save($productId, new ProductSku('concurrent-' . bin2hex(random_bytes(6))), new ProductName('Product'), $reference, new ProductPrice(100));
+                $creation->create($productId, new ProductSku('concurrent-' . bin2hex(random_bytes(6))), new ProductName('Product'), $reference, new ProductPrice(100));
                 self::fail('Product creation should wait for the category lock.');
             } catch (LockWaitTimeoutException) {
                 self::assertTrue($connection->isTransactionActive());
@@ -328,7 +328,7 @@ final class CategoryConcurrencyTest extends TestCase
                 self::assertNull($categoryRepository->getById($categoryId));
             }
             $this->expectException(CategoryNotFoundException::class);
-            $creation->save($productId, new ProductSku('concurrent-' . bin2hex(random_bytes(6))), new ProductName('Product'), $reference, new ProductPrice(100));
+            $creation->create($productId, new ProductSku('concurrent-' . bin2hex(random_bytes(6))), new ProductName('Product'), $reference, new ProductPrice(100));
         } finally {
             if ($connection->isTransactionActive()) {
                 $connection->rollBack();

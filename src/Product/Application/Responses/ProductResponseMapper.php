@@ -15,16 +15,48 @@ final readonly class ProductResponseMapper
     }
 
     /**
-     * @return array{productId: string, sku: string, name: string, category: string, price: int}
+     * @return array{productId: string, sku: string, name: string, category: string, price: int, created_at: string}
      */
     public function mapProduct(Product $product): array
+    {
+        return $this->mapProductWithCategoryReference($product, $this->getCategoryReference($product->categoryId()));
+    }
+
+    /**
+     * @param array<string, Product> $products
+     * @return list<array{productId: string, sku: string, name: string, category: string, price: int, created_at: string}>
+     */
+    public function mapProducts(array $products): array
+    {
+        $categoryReferences = [];
+
+        foreach ($this->categoryRepository->getAll() as $category) {
+            $categoryReferences[$category->categoryId()->value()] = $category->categoryReference()->value();
+        }
+
+        return array_map(
+            fn (Product $product): array => $this->mapProductWithCategoryReference(
+                $product,
+                $categoryReferences[$product->categoryId()->value()] ?? throw new \UnexpectedValueException(
+                    sprintf('Product references missing category id %s.', $product->categoryId()->value())
+                ),
+            ),
+            array_values($products)
+        );
+    }
+
+    /**
+     * @return array{productId: string, sku: string, name: string, category: string, price: int, created_at: string}
+     */
+    private function mapProductWithCategoryReference(Product $product, string $categoryReference): array
     {
         return [
             'productId' => $product->productId()->value(),
             'sku' => $product->productSku()->value(),
             'name' => $product->productName()->value(),
-            'category' => $this->getCategoryReference($product->categoryId()),
+            'category' => $categoryReference,
             'price' => $product->productPrice()->value(),
+            'created_at' => $product->createdAt()->value()->format('Y-m-d\TH:i:s.u\Z'),
         ];
     }
 

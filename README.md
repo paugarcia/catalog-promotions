@@ -25,10 +25,42 @@ MySQL environment values if needed. These defaults are for local development
 only.
 
 ## 🖇️ API ROUTES 
-- `PUT http://localhost:33000/api/products/{productId}` (create a product with a client-provided UUID)
-- `GET http://localhost:33000/api/products/10000000-0000-4000-8000-000000000001` (product by UUID)
-- `GET http://localhost:33000/api/products-with-discounts` (All products)
-- `GET http://localhost:33000/api/products-with-discounts?filterByCategory=boots` (filter by category)
+The API listens on `http://localhost:33000`.
+
+### Product management
+
+| Method and path | Behavior |
+|---|---|
+| `PUT /api/products/{productId}` | Create with a client-provided UUID. Returns `201` with an empty body and `Location` on creation, `204` for an identical retry, `409` for an existing UUID with different data, a deleted UUID, a SKU in use or an inactive category, or `422` for a missing or deleted category. |
+| `PATCH /api/products/{productId}` | Update one or more of `name`, `category` and `price`. Returns `204`, `404` if absent or deleted, `409` for an inactive target category, or `422` for a missing or deleted category. |
+| `DELETE /api/products/{productId}` | Delete logically. Returns `204`, or `404` if absent or already deleted. |
+| `GET /api/products/{productId}` | Return one non-deleted product, or `404`. |
+| `GET /api/products` | List non-deleted products as a JSON array ordered by SKU, without discounts, pagination or filters. An empty catalog returns `[]`. |
+| `GET /api/products-with-discounts` | List non-deleted products with their best discount, keyed by SKU. Returns `404` when no product matches. |
+| `GET /api/products-with-discounts?filterByCategory=boots` | Same, filtered by category reference. |
+
+Create with `{"sku":"new-sku","name":"Product","category":"boots","price":12345}`.
+All four fields are required: `category` is a category reference and `price` is a
+positive JSON integer in the smallest currency unit. A retry is identical when its
+SKU, name and price match and its category reference resolves to the product's
+current category, so it still succeeds after that category is deactivated. For an
+update, send one or more of `name`, `category` and `price`, for example
+`{"name":"Renamed","price":9900}`; omitted fields remain unchanged. Malformed
+JSON, invalid field values, invalid UUIDs, unknown fields (including `sku` in
+PATCH), null values and empty PATCH objects return `400`.
+
+A product is returned as `{"productId","sku","name","category","price","created_at"}`
+with `created_at` in UTC; a migrated product's creation date is the migration time
+because its original creation date is unknown.
+
+The UUID identifies the product permanently and stays reserved after deletion.
+The SKU cannot be changed and must be unique among non-deleted products; a
+deleted product's SKU can be reused by a new product with a different UUID.
+Discounts are matched by SKU, so a product that reuses a SKU receives that SKU's
+existing discounts. A product can only be created in or moved to an active,
+non-deleted category, but it keeps its current category after that category is
+deactivated. Deleted products are hidden from every read and no longer count as
+products of their category.
 
 ### Category management
 
@@ -93,8 +125,3 @@ categories, add nullable ID columns, backfill and verify the existing references
 add foreign-key constraints, then remove the legacy columns. The original
 reference columns remain available until the backfill has been verified and the
 constraints succeed.
-
-Create a product with `PUT /api/products/{productId}` and JSON body
-`{"sku":"new-sku","name":"Product","category":"boots","price":12345}`.
-Price is a positive integer in the smallest currency unit. Success returns `201` and a
-`Location` header; invalid input returns `400`, and a duplicate UUID or SKU returns `409`.

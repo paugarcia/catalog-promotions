@@ -11,7 +11,7 @@ An index of specification-driven initiatives. Each initiative has a stable ID, a
 | 003 | [Category aggregate](003-category-aggregate/README.md) | ✅ Completed | Add categories with unique business references and link products and discounts while preserving existing API values. |
 | 004 | [Shared primitive value objects](004-shared-primitive-value-objects/README.md) | ✅ Completed | Reuse shared immutable bases for common primitive-backed value objects. |
 | 005 | [Category management](005-category-management/README.md) | ✅ Completed | Expose category management and enforce lifecycle rules for products and discounts. |
-| 006 | [Product management](006-product-management/README.md) | 📝 Specified | Expose idempotent product creation, update, logical deletion and reads, following the category management patterns. |
+| 006 | [Product management](006-product-management/README.md) | ✅ Completed | Expose idempotent product creation, update, logical deletion and reads, following the category management patterns. |
 
 ## Conventions
 

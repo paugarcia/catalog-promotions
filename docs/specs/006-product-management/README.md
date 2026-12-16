@@ -1,6 +1,6 @@
 # Product management
 
-Status: 📝 Specified
+Status: ✅ Completed
 
 Expose separate product creation, partial update, logical deletion, detail and list use cases, following the category management patterns from initiative 005. Make creation idempotent and keep product, category and discount invariants safe under concurrent requests.
 
