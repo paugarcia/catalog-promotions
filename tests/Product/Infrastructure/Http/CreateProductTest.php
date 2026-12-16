@@ -11,9 +11,6 @@ use Catalog\Category\Domain\ValueObjects\CategoryActive;
 use Catalog\Category\Domain\ValueObjects\CategoryId;
 use Catalog\Category\Domain\ValueObjects\CategoryName;
 use Catalog\Category\Domain\ValueObjects\CategoryReference;
-use Catalog\Product\Application\Commands\SaveProduct\SaveProductApplicationService;
-use Catalog\Product\Application\Commands\SaveProduct\SaveProductCommandHandler;
-use Catalog\Product\Infrastructure\Persistence\Memory\ProductInMemoryRepository;
 use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\TestCase;
 use Symfony\Bundle\FrameworkBundle\Test\TestContainer;
@@ -22,164 +19,141 @@ use Symfony\Component\HttpFoundation\Response;
 
 final class CreateProductTest extends TestCase
 {
-    private const ID = '10000000-0000-4000-8000-000000000099';
-    private const BODY = '{"sku":"new-sku","name":"New product","category":"boots","price":12345}';
+    private Kernel $kernel;
+    private Connection $connection;
+    private CategoryRepository $categoryRepository;
+    /** @var list<string> */
+    private array $productIds = [];
+    /** @var list<string> */
+    private array $categoryIds = [];
 
-    public function testCreatesProductAndRejectsDuplicates(): void
+    protected function setUp(): void
     {
-        $repository = new ProductInMemoryRepository();
-        $response = $this->request(self::ID, self::BODY, $repository);
+        $this->kernel = new Kernel('test', true);
+        $this->kernel->boot();
+        $container = $this->kernel->getContainer()->get('test.service_container');
+        self::assertInstanceOf(TestContainer::class, $container);
+        $connection = $container->get('doctrine.dbal.default_connection');
+        $categoryRepository = $container->get(CategoryRepository::class);
+        self::assertInstanceOf(Connection::class, $connection);
+        self::assertInstanceOf(CategoryRepository::class, $categoryRepository);
+        $this->connection = $connection;
+        $this->categoryRepository = $categoryRepository;
+    }
 
-        self::assertSame(Response::HTTP_CREATED, $response->getStatusCode());
-        self::assertSame('/api/products/' . self::ID, $response->headers->get('Location'));
-        self::assertSame(
-            Response::HTTP_CONFLICT,
-            $this->request(self::ID, self::BODY, $repository)->getStatusCode()
-        );
-        self::assertSame(
-            Response::HTTP_CONFLICT,
-            $this->request('10000000-0000-4000-8000-000000000098', self::BODY, $repository)->getStatusCode()
-        );
+    protected function tearDown(): void
+    {
+        foreach ($this->productIds as $productId) {
+            $this->connection->delete('products', ['id' => $productId]);
+        }
+        foreach ($this->categoryIds as $categoryId) {
+            $this->connection->delete('categories', ['id' => $categoryId]);
+        }
+        $this->kernel->shutdown();
+    }
+
+    public function testCreatesProductAndHandlesRetriesAndConflicts(): void
+    {
+        $category = $this->createCategory(true);
+        $productId = $this->newProductId();
+        $sku = 'http-' . bin2hex(random_bytes(6));
+        $body = $this->body($sku, 'Product', $category->categoryReference()->value(), 12345);
+
+        $created = $this->put($productId, $body);
+        self::assertSame(Response::HTTP_CREATED, $created->getStatusCode());
+        self::assertSame('/api/products/' . $productId, $created->headers->get('Location'));
+        self::assertSame('', $created->getContent());
+
+        self::assertSame(Response::HTTP_NO_CONTENT, $this->put($productId, $body)->getStatusCode());
+        self::assertSame(Response::HTTP_CONFLICT, $this->put($productId, $this->body($sku, 'Other', $category->categoryReference()->value(), 12345))->getStatusCode());
+        self::assertSame(Response::HTTP_CONFLICT, $this->put($this->newProductId(), $body)->getStatusCode());
+
+        self::assertTrue($this->categoryRepository->update($category->update($category->categoryName(), $category->categoryReference(), new CategoryActive(false))));
+        self::assertSame(Response::HTTP_NO_CONTENT, $this->put($productId, $body)->getStatusCode());
+
+        $renamedReference = 'renamed-' . bin2hex(random_bytes(6));
+        self::assertTrue($this->categoryRepository->update($category->update($category->categoryName(), new CategoryReference($renamedReference), new CategoryActive(false))));
+        self::assertSame(Response::HTTP_CONFLICT, $this->put($productId, $body)->getStatusCode());
+    }
+
+    public function testDeletedUuidIsReservedAndDeletedSkuCanBeReused(): void
+    {
+        $category = $this->createCategory(true);
+        $productId = $this->newProductId();
+        $sku = 'http-' . bin2hex(random_bytes(6));
+        $body = $this->body($sku, 'Product', $category->categoryReference()->value(), 100);
+
+        self::assertSame(Response::HTTP_CREATED, $this->put($productId, $body)->getStatusCode());
+        self::assertSame(Response::HTTP_NO_CONTENT, $this->kernel->handle(Request::create('/api/products/' . $productId, 'DELETE'))->getStatusCode());
+        self::assertSame(Response::HTTP_CONFLICT, $this->put($productId, $body)->getStatusCode());
+
+        $newProductId = $this->newProductId();
+        self::assertSame(Response::HTTP_CREATED, $this->put($newProductId, $body)->getStatusCode());
+        self::assertSame(Response::HTTP_OK, $this->kernel->handle(Request::create('/api/products/' . $newProductId))->getStatusCode());
+    }
+
+    public function testRejectsInactiveMissingAndDeletedCategories(): void
+    {
+        $inactiveCategory = $this->createCategory(false);
+        $deletedCategory = $this->createCategory(false);
+        self::assertSame(Response::HTTP_NO_CONTENT, $this->kernel->handle(Request::create('/api/categories/' . $deletedCategory->categoryId()->value(), 'DELETE'))->getStatusCode());
+
+        self::assertSame(Response::HTTP_CONFLICT, $this->put($this->newProductId(), $this->body('http-' . bin2hex(random_bytes(6)), 'Product', $inactiveCategory->categoryReference()->value(), 100))->getStatusCode());
+        self::assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $this->put($this->newProductId(), $this->body('http-' . bin2hex(random_bytes(6)), 'Product', 'unknown-category', 100))->getStatusCode());
+        self::assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $this->put($this->newProductId(), $this->body('http-' . bin2hex(random_bytes(6)), 'Product', $deletedCategory->categoryReference()->value(), 100))->getStatusCode());
     }
 
     public function testRejectsInvalidInput(): void
     {
+        $productId = $this->newProductId();
         foreach ([
-            ['invalid', self::BODY],
-            [self::ID, '{'],
-            [self::ID, '{}'],
-            [self::ID, '{"sku":"x","name":"x","category":"x","price":"123"}'],
-            [self::ID, '{"sku":"x","name":"","category":"x","price":123}'],
-            [self::ID, '{"sku":"x","name":"x","category":"x","price":0}'],
-            [self::ID, '{"sku":"x","name":"x","category":"unknown-category","price":123}'],
-        ] as [$productId, $body]) {
-            self::assertSame(Response::HTTP_BAD_REQUEST, $this->request($productId, $body)->getStatusCode());
+            ['invalid', '{"sku":"x","name":"x","category":"boots","price":123}'],
+            [$productId, '{'],
+            [$productId, '[]'],
+            [$productId, '"text"'],
+            [$productId, '{}'],
+            [$productId, '{"sku":"x","name":"x","category":"boots"}'],
+            [$productId, '{"sku":"x","name":"x","category":"boots","price":"123"}'],
+            [$productId, '{"sku":"x","name":"x","category":"boots","price":12.5}'],
+            [$productId, '{"sku":"x","name":null,"category":"boots","price":123}'],
+            [$productId, '{"sku":"x","name":"x","category":"boots","price":123,"extra":true}'],
+            [$productId, '{"sku":"x","name":"","category":"boots","price":123}'],
+            [$productId, '{"sku":"","name":"x","category":"boots","price":123}'],
+            [$productId, '{"sku":"x","name":"x","category":"boots","price":0}'],
+        ] as [$id, $body]) {
+            self::assertSame(Response::HTTP_BAD_REQUEST, $this->put($id, $body)->getStatusCode(), $body);
         }
     }
 
-    public function testPersistsProductsAcrossApiRequests(): void
+    private function put(string $productId, string $body): Response
     {
-        $productId = sprintf('30000000-0000-4000-8000-%012d', random_int(1, 999999999999));
-        $productSku = 'api-' . bin2hex(random_bytes(6));
-        $categoryId = new CategoryId(sprintf('40000000-0000-4000-8000-%012d', random_int(1, 999999999999)));
-        $categoryReference = 'api-' . bin2hex(random_bytes(6));
-        $body = json_encode([
-            'sku' => $productSku,
-            'name' => 'Persistent API product',
-            'category' => $categoryReference,
-            'price' => 12345,
-        ], JSON_THROW_ON_ERROR);
-
-        $setupKernel = new Kernel('test', true);
-        $setupKernel->boot();
-
-        try {
-            $testContainer = $setupKernel->getContainer()->get('test.service_container');
-            self::assertInstanceOf(TestContainer::class, $testContainer);
-            $categoryRepository = $testContainer->get(CategoryRepository::class);
-            self::assertInstanceOf(CategoryRepository::class, $categoryRepository);
-            $categoryRepository->save(Category::create(
-                $categoryId,
-                new CategoryName('Persistent API category'),
-                new CategoryReference($categoryReference),
-                new CategoryActive(true),
-            ));
-        } finally {
-            $setupKernel->shutdown();
-        }
-
-        try {
-            self::assertSame(
-                Response::HTTP_CREATED,
-                $this->request($productId, $body)->getStatusCode()
-            );
-
-            $productResponse = $this->getProduct($productId);
-            self::assertSame(Response::HTTP_OK, $productResponse->getStatusCode());
-            $productResponseContent = $productResponse->getContent();
-            self::assertNotFalse($productResponseContent);
-            $decodedProduct = json_decode($productResponseContent, true, 512, JSON_THROW_ON_ERROR);
-            self::assertIsArray($decodedProduct);
-            self::assertSame($productSku, $decodedProduct['sku'] ?? null);
-            self::assertSame($categoryReference, $decodedProduct['category'] ?? null);
-            self::assertSame(
-                Response::HTTP_CONFLICT,
-                $this->request($productId, $body)->getStatusCode()
-            );
-        } finally {
-            $kernel = new Kernel('test', true);
-            $kernel->boot();
-
-            try {
-                $testContainer = $kernel->getContainer()->get('test.service_container');
-                self::assertInstanceOf(TestContainer::class, $testContainer);
-                $connection = $testContainer->get('doctrine.dbal.default_connection');
-                self::assertInstanceOf(Connection::class, $connection);
-                $connection->delete('products', ['id' => $productId]);
-                $connection->delete('categories', ['id' => $categoryId->value()]);
-            } finally {
-                $kernel->shutdown();
-            }
-        }
+        return $this->kernel->handle(Request::create('/api/products/' . $productId, 'PUT', content: $body));
     }
 
-    private function getProduct(string $productId): Response
+    private function body(string $sku, string $name, string $category, int $price): string
     {
-        $kernel = new Kernel('test', true);
-        try {
-            return $kernel->handle(Request::create('/api/products/' . $productId, 'GET'));
-        } finally {
-            $kernel->shutdown();
-        }
+        return json_encode(['sku' => $sku, 'name' => $name, 'category' => $category, 'price' => $price], JSON_THROW_ON_ERROR);
     }
 
-    private function request(
-        string $productId,
-        string $body,
-        ?ProductInMemoryRepository $repository = null
-    ): Response {
-        $kernel = new Kernel('test', true);
-        try {
-            if ($repository !== null) {
-                $kernel->boot();
-                $testContainer = $kernel->getContainer()->get('test.service_container');
-                self::assertInstanceOf(TestContainer::class, $testContainer);
-                $testContainer->set(
-                    SaveProductCommandHandler::class,
-                    new SaveProductCommandHandler(
-                        new SaveProductApplicationService($repository, $this->createCategoryRepository(), new \App\Tests\Shared\TestInfrastructure\ImmediateTransactionManager())
-                    )
-                );
-            }
-
-            return $kernel->handle(Request::create(
-                '/api/products/' . $productId,
-                'PUT',
-                [],
-                [],
-                [],
-                ['CONTENT_TYPE' => 'application/json'],
-                $body
-            ));
-        } finally {
-            $kernel->shutdown();
-        }
-    }
-
-    private function createCategoryRepository(): CategoryRepository
+    private function newProductId(): string
     {
-        $categoryRepository = $this->createMock(CategoryRepository::class);
-        $categoryRepository->method('getByReferenceForUpdate')->willReturnCallback(
-            static fn (CategoryReference $reference): ?Category => $reference->value() === 'boots'
-                ? Category::create(
-                    new CategoryId('20000000-0000-4000-8000-000000000001'),
-                    new CategoryName('boots'),
-                    new CategoryReference('boots'),
-                    new CategoryActive(true),
-                )
-                : null
+        $productId = '90000000-0000-4000-8000-' . bin2hex(random_bytes(6));
+        $this->productIds[] = $productId;
+
+        return $productId;
+    }
+
+    private function createCategory(bool $active): Category
+    {
+        $category = Category::create(
+            new CategoryId('80000000-0000-4000-8000-' . bin2hex(random_bytes(6))),
+            new CategoryName('Category'),
+            new CategoryReference('http-' . bin2hex(random_bytes(6))),
+            new CategoryActive($active),
         );
+        $this->categoryRepository->save($category);
+        $this->categoryIds[] = $category->categoryId()->value();
 
-        return $categoryRepository;
+        return $category;
     }
 }

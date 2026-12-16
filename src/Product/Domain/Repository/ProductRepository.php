@@ -14,8 +14,11 @@ interface ProductRepository
     /** @return array<string, Product> */
     public function getAll(): array;
     public function save(Product $product): void;
+    public function updateIfNotDeleted(Product $product): bool;
     public function getById(ProductId $productId): ?Product;
+    public function getByIdForUpdate(ProductId $productId): ?Product;
     public function getBySku(ProductSku $productSku): ?Product;
     /** @return array<string, Product> */
     public function getByCategoryId(CategoryId $categoryId): array;
+    public function delete(ProductId $productId): void;
 }

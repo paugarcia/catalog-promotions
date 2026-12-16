@@ -55,6 +55,7 @@ final class GetProductByIdTest extends TestCase
             'name' => $product->productName()->value(),
             'category' => 'boots',
             'price' => $product->productPrice()->value(),
+            'created_at' => $product->createdAt()->value()->format('Y-m-d\TH:i:s.u\Z'),
         ], json_decode($responseContent, true, 512, JSON_THROW_ON_ERROR));
     }
 

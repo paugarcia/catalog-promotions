@@ -30,7 +30,7 @@ final class ProductTest extends CatalogTest
         $categoryId = $this->faker->uuid();
         $price = $this->faker->numberBetween(1, 99);
 
-        $product = new Product(
+        $product = Product::create(
             new ProductId($productId),
             new ProductSku($productSku),
             new ProductName($name),
@@ -50,7 +50,7 @@ final class ProductTest extends CatalogTest
     {
         $this->expectException(InvalidProductSkuException::class);
 
-        self::assertInstanceOf(Product::class, new Product(
+        self::assertInstanceOf(Product::class, Product::create(
             new ProductId($this->faker->uuid()),
             new ProductSku(''),
             new ProductName($this->faker->company()),
@@ -63,7 +63,7 @@ final class ProductTest extends CatalogTest
     {
         $this->expectException(InvalidProductNameException::class);
 
-        self::assertInstanceOf(Product::class, new Product(
+        self::assertInstanceOf(Product::class, Product::create(
             new ProductId($this->faker->uuid()),
             new ProductSku($this->faker->numerify('sku-####')),
             new ProductName(''),
@@ -83,7 +83,7 @@ final class ProductTest extends CatalogTest
     {
         $this->expectException(InvalidProductPriceException::class);
 
-        self::assertInstanceOf(Product::class, new Product(
+        self::assertInstanceOf(Product::class, Product::create(
             new ProductId($this->faker->uuid()),
             new ProductSku($this->faker->numerify('sku-####')),
             new ProductName($this->faker->company()),
