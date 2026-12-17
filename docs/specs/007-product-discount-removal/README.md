@@ -1,6 +1,6 @@
 # Product discount removal
 
-Status: 📝 Specified
+Status: ✅ Completed
 
 Remove product discounts, the only promotion capability of the catalog, so the project keeps just the product and category aggregates. Initiative 006 deferred this work and left the discount code unchanged except where product changes required it.
 

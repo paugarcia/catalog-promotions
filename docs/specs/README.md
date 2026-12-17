@@ -12,7 +12,7 @@ An index of specification-driven initiatives. Each initiative has a stable ID, a
 | 004 | [Shared primitive value objects](004-shared-primitive-value-objects/README.md) | ✅ Completed | Reuse shared immutable bases for common primitive-backed value objects. |
 | 005 | [Category management](005-category-management/README.md) | ✅ Completed | Expose category management and enforce lifecycle rules for products and discounts. |
 | 006 | [Product management](006-product-management/README.md) | ✅ Completed | Expose idempotent product creation, update, logical deletion and reads, following the category management patterns. |
-| 007 | [Product discount removal](007-product-discount-removal/README.md) | 📝 Specified | Remove product discounts and their endpoint, table and tests, keeping only the product and category aggregates. |
+| 007 | [Product discount removal](007-product-discount-removal/README.md) | ✅ Completed | Remove product discounts and their endpoint, table and tests, keeping only the product and category aggregates. |
 
 ## Conventions
 

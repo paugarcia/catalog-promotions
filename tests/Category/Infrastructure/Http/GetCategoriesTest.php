@@ -55,15 +55,6 @@ final class GetCategoriesTest extends TestCase
             self::assertIsArray($product);
             self::assertSame($newReference, $product['category']);
             self::assertSame($categoryId->value(), $productRepository->getById($productId)?->categoryId()->value());
-
-            $newFilter = $kernel->handle(Request::create('/api/products-with-discounts?filterByCategory=' . $newReference));
-            $newContent = $newFilter->getContent();
-            self::assertNotFalse($newContent);
-            self::assertStringContainsString($productId->value(), $newContent);
-            $oldFilter = $kernel->handle(Request::create('/api/products-with-discounts?filterByCategory=' . $originalReference));
-            $oldContent = $oldFilter->getContent();
-            self::assertNotFalse($oldContent);
-            self::assertStringNotContainsString($productId->value(), $oldContent);
         } finally {
             $connection->delete('products', ['id' => $productId->value()]);
             $connection->delete('categories', ['id' => $categoryId->value()]);

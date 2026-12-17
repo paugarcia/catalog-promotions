@@ -12,8 +12,6 @@ use Catalog\Category\Domain\ValueObjects\CategoryActive;
 use Catalog\Category\Domain\ValueObjects\CategoryId;
 use Catalog\Category\Domain\ValueObjects\CategoryName;
 use Catalog\Category\Domain\ValueObjects\CategoryReference;
-use Catalog\Product\Domain\ProductDiscount;
-use Catalog\Product\Domain\Repository\ProductDiscountRepository;
 use Catalog\Product\Domain\Repository\ProductRepository;
 use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\TestCase;
@@ -142,10 +140,8 @@ final class CategoryDoctrineRepositoryTest extends TestCase
         self::assertInstanceOf(TestContainer::class, $container);
         $categoryRepository = $container->get(CategoryRepository::class);
         $productRepository = $container->get(ProductRepository::class);
-        $discountRepository = $container->get(ProductDiscountRepository::class);
         self::assertInstanceOf(CategoryRepository::class, $categoryRepository);
         self::assertInstanceOf(ProductRepository::class, $productRepository);
-        self::assertInstanceOf(ProductDiscountRepository::class, $discountRepository);
 
         try {
             $category = $categoryRepository->getByReference(new CategoryReference('boots'));
@@ -154,13 +150,6 @@ final class CategoryDoctrineRepositoryTest extends TestCase
             self::assertSame(
                 ['000001', '000002', '000003'],
                 array_keys($productRepository->getByCategoryId($category->categoryId()))
-            );
-            self::assertContains(
-                $category->categoryId()->value(),
-                array_map(
-                    static fn (ProductDiscount $discount): ?string => $discount->categoryId()?->value(),
-                    $discountRepository->getAll()
-                )
             );
         } finally {
             $kernel->shutdown();
