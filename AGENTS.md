@@ -40,6 +40,20 @@ A change is done only when all of these hold:
 - Work on a `feature/<name>` branch with a short kebab-case name, such as `feature/category-management`.
 - Reach `main` only through a pull request; never commit directly to `main`.
 
+## Label every pull request
+
+- Give every pull request exactly one label that matches the main intent of the change, chosen from the project labels:
+  - `feature`: adds or extends product or domain capabilities (`feat` commits).
+  - `bugfix`: fixes incorrect behavior or a defect (`fix` commits).
+  - `refactor`: restructures code without changing intended behavior.
+  - `quality`: code quality, static analysis, conventions, or maintainability.
+  - `docs`: documentation, specs, or project guidance such as this file.
+  - `build`: build, runtime, dependency, or developer tooling changes.
+  - `infra`: infrastructure or persistence platform changes.
+- Do not use GitHub's default labels, such as `documentation`, `enhancement`, or `bug`, and do not create new labels.
+- Apply the label when creating the pull request, as in `gh pr create --label feature`, and state the chosen label when reporting the pull request.
+- When a change mixes several intents, label it by the one that motivates it. When no label clearly fits, ask the user instead of guessing.
+
 ## Change the schema with migrations
 
 - Generate every migration with `make migration` and apply it with `make migrate`; do not write migration classes or their version names by hand.
