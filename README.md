@@ -1,4 +1,4 @@
-# Pau Garcia -> Catalog promotions
+# Pau Garcia -> Catalog
 
 ## 📚 Made with
 - PHP 8.4
@@ -35,9 +35,7 @@ The API listens on `http://localhost:33000`.
 | `PATCH /api/products/{productId}` | Update one or more of `name`, `category` and `price`. Returns `204`, `404` if absent or deleted, `409` for an inactive target category, or `422` for a missing or deleted category. |
 | `DELETE /api/products/{productId}` | Delete logically. Returns `204`, or `404` if absent or already deleted. |
 | `GET /api/products/{productId}` | Return one non-deleted product, or `404`. |
-| `GET /api/products` | List non-deleted products as a JSON array ordered by SKU, without discounts, pagination or filters. An empty catalog returns `[]`. |
-| `GET /api/products-with-discounts` | List non-deleted products with their best discount, keyed by SKU. Returns `404` when no product matches. |
-| `GET /api/products-with-discounts?filterByCategory=boots` | Same, filtered by category reference. |
+| `GET /api/products` | List non-deleted products as a JSON array ordered by SKU, without pagination or filters. An empty catalog returns `[]`. |
 
 Create with `{"sku":"new-sku","name":"Product","category":"boots","price":12345}`.
 All four fields are required: `category` is a category reference and `price` is a
@@ -56,8 +54,7 @@ because its original creation date is unknown.
 The UUID identifies the product permanently and stays reserved after deletion.
 The SKU cannot be changed and must be unique among non-deleted products; a
 deleted product's SKU can be reused by a new product with a different UUID.
-Discounts are matched by SKU, so a product that reuses a SKU receives that SKU's
-existing discounts. A product can only be created in or moved to an active,
+A product can only be created in or moved to an active,
 non-deleted category, but it keeps its current category after that category is
 deactivated. Deleted products are hidden from every read and no longer count as
 products of their category.
@@ -85,8 +82,7 @@ date is the migration time because its original creation date is unknown.
 
 Deletion requires an inactive category without products. Deleted categories are
 hidden from normal reads and cannot receive new assignments. Inactive categories
-remain visible but cannot receive new products or discounts; existing assignments
-are retained. Deleting a category retains its existing discounts.
+remain visible but cannot receive new products; existing products keep them.
 
 ## TESTS
 - Run the complete suite: `make test`
@@ -99,26 +95,28 @@ are retained. Deleting a category retains its existing discounts.
 - Add new initiative specs under `docs/specs/` using the next available number. Each initiative README describes its workstreams, dependencies, and implementation order.
 
 ## EXPLANATIONS ON DECISIONS
-- I had used Symfony for developing a simple API product/discounts, and the response from them is a list of product with discounts applied.
+- I use Symfony to expose a simple API to manage catalog products and categories.
 - I use a simple Docker environment (Nginx, PHP-FPM, and MySQL) to run the project.
-- Doctrine DBAL repositories persist products and discounts in MySQL; Doctrine Migrations versions schema changes.
+- Doctrine DBAL repositories persist products and categories in MySQL; Doctrine Migrations versions schema changes.
 - I had created all structure with Hexagonal Architecture and DDD, with this technic separate our business rules with the rest of the code.
-- One bounder context "Catalog" inside this have 3 entities (Product, ProductDiscount and ProductPriceSummary).
+- One bounded context "Catalog" contains two aggregates: Product and Category.
 - I had used the CQRS pattern in our use cases (Commands and Queries), this helps us in test them.
 
 
-Versioned migrations create the product and discount tables separately, then
-load the example products and discounts. Run `make migrate` to apply them.
+Versioned migrations create the product table and load the example products.
+Run `make migrate` to apply them. Product discounts were removed; a later
+migration drops their table and cannot be reverted, because the dropped
+discounts cannot be restored.
 `make test` migrates the isolated `catalog_test` database before running the
 test suite.
 For future schema changes, run `make migration`, implement the generated
 migration, and apply it with `make migrate`.
 
 Categories are stored as a separate aggregate. Their `reference` is used by
-the existing product API's `category` string, while products and
-category discounts reference the category UUID in the database. Existing
-category references are migrated as active categories. Changing a reference
-changes the category value returned by the product API and used in filters.
+the existing product API's `category` string, while products reference the
+category UUID in the database. Existing category references are migrated as
+active categories. Changing a reference changes the category value returned by
+the product API.
 
 The category schema change is split into sequential migrations: create and seed
 categories, add nullable ID columns, backfill and verify the existing references,

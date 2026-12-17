@@ -18,14 +18,11 @@ use Catalog\Category\Domain\ValueObjects\CategoryName;
 use Catalog\Category\Domain\ValueObjects\CategoryReference;
 use Catalog\Category\Infrastructure\Persistence\Doctrine\CategoryDoctrineRepository;
 use Catalog\Product\Application\Commands\CreateProduct\CreateProductApplicationService;
-use Catalog\Product\Application\Commands\SaveProductDiscount\SaveProductDiscountApplicationService;
-use Catalog\Product\Domain\ValueObjects\DiscountPercentage;
 use Catalog\Product\Domain\ValueObjects\ProductId;
 use Catalog\Product\Domain\ValueObjects\ProductName;
 use Catalog\Product\Domain\ValueObjects\ProductPrice;
 use Catalog\Product\Domain\ValueObjects\ProductSku;
 use Catalog\Product\Infrastructure\Persistence\Doctrine\ProductDoctrineRepository;
-use Catalog\Product\Infrastructure\Persistence\Doctrine\ProductDiscountDoctrineRepository;
 use Catalog\Shared\Infrastructure\Persistence\Doctrine\DoctrineTransactionManager;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
@@ -143,21 +140,8 @@ final class CategoryConcurrencyTest extends TestCase
                 self::assertTrue($connection->isTransactionActive());
             }
 
-            $discount = new SaveProductDiscountApplicationService(new ProductDiscountDoctrineRepository($otherConnection), new CategoryDoctrineRepository($otherConnection), new DoctrineTransactionManager($otherConnection));
-            try {
-                $discount->save(new DiscountPercentage(10), null, $reference);
-                self::fail('Discount creation should wait for deactivation.');
-            } catch (LockWaitTimeoutException) {
-                self::assertTrue($connection->isTransactionActive());
-            }
-
             $connection->commit();
-            try {
-                $discount->save(new DiscountPercentage(10), null, $reference);
-                self::fail('Discount creation should reject the inactive category.');
-            } catch (InactiveCategoryException) {
-                self::assertFalse($repository->getById($categoryId)?->isActive());
-            }
+            self::assertFalse($repository->getById($categoryId)?->isActive());
             $this->expectException(InactiveCategoryException::class);
             $creation->create($productId, new ProductSku('concurrent-' . bin2hex(random_bytes(6))), new ProductName('Product'), $reference, new ProductPrice(100));
         } finally {
@@ -311,22 +295,9 @@ final class CategoryConcurrencyTest extends TestCase
                 self::assertTrue($connection->isTransactionActive());
             }
 
-            $discount = new SaveProductDiscountApplicationService(new ProductDiscountDoctrineRepository($otherConnection), new CategoryDoctrineRepository($otherConnection), new DoctrineTransactionManager($otherConnection));
-            try {
-                $discount->save(new DiscountPercentage(10), null, $reference);
-                self::fail('Discount creation should wait for the category lock.');
-            } catch (LockWaitTimeoutException) {
-                self::assertTrue($connection->isTransactionActive());
-            }
-
             $connection->commit();
             self::assertFalse($otherCategoryRepository->update($updatedCategory));
-            try {
-                $discount->save(new DiscountPercentage(10), null, $reference);
-                self::fail('Discount creation should reject the deleted category.');
-            } catch (CategoryNotFoundException) {
-                self::assertNull($categoryRepository->getById($categoryId));
-            }
+            self::assertNull($categoryRepository->getById($categoryId));
             $this->expectException(CategoryNotFoundException::class);
             $creation->create($productId, new ProductSku('concurrent-' . bin2hex(random_bytes(6))), new ProductName('Product'), $reference, new ProductPrice(100));
         } finally {

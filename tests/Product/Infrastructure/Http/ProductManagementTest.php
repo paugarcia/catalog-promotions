@@ -169,10 +169,8 @@ final class ProductManagementTest extends TestCase
         self::assertSame(Response::HTTP_NOT_FOUND, $this->patch($productId, '{"name":"Restored"}')->getStatusCode());
         self::assertSame(Response::HTTP_BAD_REQUEST, $this->kernel->handle(Request::create('/api/products/invalid', 'DELETE'))->getStatusCode());
 
-        $discounts = $this->kernel->handle(Request::create('/api/products-with-discounts'));
-        $discountsContent = $discounts->getContent();
-        self::assertNotFalse($discountsContent);
-        self::assertStringNotContainsString($productId, $discountsContent);
+        $products = $this->decode($this->kernel->handle(Request::create('/api/products')));
+        self::assertNotContains($productId, array_column($products, 'productId'));
 
         self::assertSame(Response::HTTP_NO_CONTENT, $this->kernel->handle(Request::create('/api/categories/' . $category->categoryId()->value(), 'DELETE'))->getStatusCode());
     }
